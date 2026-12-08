@@ -44,11 +44,32 @@
         }
         .tg-inline-btn {
             background-color: rgba(43, 82, 120, 0.45);
-            hover:background-color: rgba(43, 82, 120, 0.75);
             transition: all 0.15s ease;
         }
         .tg-inline-btn:hover {
             background-color: rgba(56, 105, 153, 0.75);
+        }
+        /* Новые стили цветных кнопок Telegram Bot API 9.x (primary, success, danger) */
+        .tg-btn-primary {
+            background-color: rgba(14, 165, 233, 0.35);
+            border-color: rgba(56, 189, 248, 0.5) !important;
+        }
+        .tg-btn-primary:hover {
+            background-color: rgba(14, 165, 233, 0.55);
+        }
+        .tg-btn-success {
+            background-color: rgba(16, 185, 129, 0.35);
+            border-color: rgba(52, 211, 153, 0.5) !important;
+        }
+        .tg-btn-success:hover {
+            background-color: rgba(16, 185, 129, 0.55);
+        }
+        .tg-btn-danger {
+            background-color: rgba(244, 63, 94, 0.3);
+            border-color: rgba(251, 113, 133, 0.45) !important;
+        }
+        .tg-btn-danger:hover {
+            background-color: rgba(244, 63, 94, 0.5);
         }
         @keyframes pulse-ring {
             0% { transform: scale(0.95); opacity: 0.7; }
@@ -75,9 +96,9 @@
                 <div>
                     <h1 class="font-bold text-white text-base sm:text-lg leading-tight flex items-center gap-2">
                         TG AutoShop CRM
-                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">v2.4 Live</span>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Production v3.0</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Управление продажами, реквизитами и воронкой бота</p>
+                    <p class="text-xs text-slate-400">Управление продажами, реквизитами и Telegram Bot API</p>
                 </div>
             </div>
 
@@ -85,7 +106,7 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <div id="live-api-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs">
                     <span id="api-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                    <span id="api-status-text" class="text-slate-300">Симулятор (Локально)</span>
+                    <span id="api-status-text" class="text-slate-300">Симулятор (Офлайн)</span>
                 </div>
 
                 <button onclick="toggleMobileBotView()" class="lg:hidden px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium flex items-center gap-2 shadow-lg shadow-sky-600/20 transition">
@@ -93,8 +114,9 @@
                     <span id="mobile-bot-btn-text">Открыть Бота</span>
                 </button>
 
-                <button onclick="resetDemoData()" title="Сбросить данные к исходным" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition text-xs">
-                    <i class="fa-solid fa-rotate-right"></i>
+                <button onclick="resetAllData()" title="Полный сброс и обнуление базы CRM" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-500/40 text-slate-300 border border-slate-700 transition text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden md:inline">Сброс базы</span>
                 </button>
             </div>
         </div>
@@ -268,22 +290,7 @@
             <div id="tab-settings" class="crm-tab-content hidden bg-slate-900 border border-slate-800 rounded-2xl p-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Настройка раздела КОНТАКТЫ и Приветствия -->
-                    <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
-                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-address-book text-emerald-400"></i> Тексты бота и раздел «КОНТАКТЫ»
-                        </h3>
-
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Приветственное сообщение (/start)</label>
-                            <textarea id="cfg-welcome" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-sky-500"></textarea>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Текст раздела «КОНТАКТЫ»</label>
-                            <textarea id="cfg-contacts" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-sky-500"></textarea>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Мин. время поиска карты (сек)</label>
                                 <input type="number" id="cfg-min-wait" min="2" max="115" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
@@ -292,6 +299,21 @@
                                 <label class="block text-xs text-slate-400 mb-1">Макс. время поиска (до 120 сек)</label>
                                 <input type="number" id="cfg-max-wait" min="3" max="120" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
                             </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-200">Фишки Telegram Bot API (2026)</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Bot API 9.4+</span>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="cfg-colored-buttons" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                                <span>Цветные акцентные кнопки (<code class="text-sky-400">style: success/primary/danger</code>)</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="cfg-copy-button" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                                <span>Нативная кнопка <code class="text-sky-400">copy_text</code> для копирования карты в 1 клик</span>
+                            </label>
                         </div>
 
                         <button onclick="saveBotSettings()" class="mt-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
@@ -313,16 +335,20 @@
                             <input type="password" id="cfg-bot-token" placeholder="1234567890:AAFxxxxxxxxxxxxxxxxxxxxxxxxxxx" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white font-mono mb-3 focus:outline-none focus:border-sky-500">
 
                             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
-                                <div class="text-slate-300 font-medium">Как это работает без бэкенда:</div>
-                                <p>• Страница опрашивает <code class="text-sky-400">api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code>.</p>
-                                <p>• Все кнопки (КУПИТЬ, Город, Товар, Район, Оплата) и прием фото чеков работают в реальном Telegram.</p>
-                                <p>• Держите эту вкладку открытой, пока бот принимает заказы.</p>
+                                <div class="text-slate-300 font-medium">Улучшения ядра Telegram API:</div>
+                                <p>• Авто-сброс <code class="text-sky-400">deleteWebhook</code> перед стартом (защита от 409 Conflict).</p>
+                                <p>• Безопасный <code class="text-sky-400">parse_mode: HTML</code> и нативные <code class="text-sky-400">copy_text</code> кнопки.</p>
+                                <p>• Реальная загрузка фото-чеков через <code class="text-sky-400">getFile</code> прямо в карточку заявки CRM.</p>
+                                <p>• Автоматическая регистрация меню команд <code class="text-sky-400">/start</code> и <code class="text-sky-400">/contacts</code>.</p>
                             </div>
                         </div>
 
-                        <div class="flex gap-2">
-                            <button id="btn-toggle-polling" onclick="toggleRealTelegramBot()" class="flex-1 py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+                        <div class="flex flex-col gap-2">
+                            <button id="btn-toggle-polling" onclick="toggleRealTelegramBot()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-play"></i> Запустить реального бота
+                            </button>
+                            <button onclick="syncBotProfileCommands()" class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-medium transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Обновить меню команд и описание в TG
                             </button>
                         </div>
                     </div>
@@ -415,51 +441,90 @@
     <script>
         /**
          * ============================================================================
-         * СОСТОЯНИЕ СИСТЕМЫ И ХРАНИЛИЩЕ ДАННЫХ (CRM + BOT STATE)
+         * СОСТОЯНИЕ СИСТЕМЫ И ХРАНИЛИЩЕ ДАННЫХ (ЧИСТАЯ БАЗА БЕЗ ФЕЙКОВЫХ ПОКАЗАТЕЛЕЙ)
          * ============================================================================
          */
-        const STORAGE_KEY = 'tg_crm_autoshop_v2';
+        const STORAGE_KEY = 'tg_crm_autoshop_prod_v3';
 
         const defaultState = {
             settings: {
                 welcomeText: "👋 Добро пожаловать в наш официальный Telegram-магазин!\n\nАвтоматическая выдача заказов 24/7, проверенное качество и мгновенная поддержка.\n\nВыберите нужный раздел в меню ниже:",
                 contactsText: "📞 КОНТАКТЫ МАГАЗИНА И ПОДДЕРЖКИ:\n\n• Оператор по заказам: @shop_support_24\n• Техническая поддержка: @tech_help_bot\n• Информационный канал: @shop_news_official\n• График работы поддержки: 09:00 – 23:00 (МСК)\n• Автопродажи в боте: Круглосуточно 24/7",
-                minWaitSec: 5,   // По умолчанию 5-15 сек для комфортного теста (можно поставить до 120 сек)
-                maxWaitSec: 15,
-                botToken: ""
+                minWaitSec: 5,
+                maxWaitSec: 25,
+                botToken: "",
+                useColoredButtons: true,
+                useCopyButton: true
             },
             cities: [
                 { id: 'c1', name: 'Москва', districts: ['Центральный (ЦАО)', 'Северный (САО)', 'Южный (ЮАО)', 'Западный (ЗАО)'] },
-                { id: 'c2', name: 'Санкт-Петербург', districts: ['Невский', 'Приморский', 'Московский', 'Василеостровский'] },
-                { id: 'c3', name: 'Екатеринбург', districts: ['Центр', 'Уралмаш', 'Академический'] }
+                { id: 'c2', name: 'Санкт-Петербург', districts: ['Невский', 'Приморский', 'Московский', 'Василеостровский'] }
             ],
             products: [
-                { id: 'p1', name: 'Стартовый набор Pro', price: 2490, stock: 18, active: true },
-                { id: 'p2', name: 'Премиум комплект Max', price: 4990, stock: 9, active: true },
-                { id: 'p3', name: 'Цифровой ключ VIP (30 дн.)', price: 1290, stock: 45, active: true },
-                { id: 'p4', name: 'Подарочный бокс Limited', price: 7500, stock: 4, active: true }
+                { id: 'p1', name: 'Базовый пакет Standard', price: 1500, stock: 10, active: true },
+                { id: 'p2', name: 'Расширенный пакет Pro', price: 3200, stock: 5, active: true }
             ],
             cards: [
-                { id: 'card1', bank: 'Т-Банк (Тинькофф)', number: '2200 7007 8412 9034', holder: 'Алексей В.', active: true, usedAmount: 14970, limit: 150000 },
-                { id: 'card2', bank: 'Сбербанк', number: '2202 2063 4519 8821', holder: 'Марина К.', active: true, usedAmount: 4990, limit: 150000 },
-                { id: 'card3', bank: 'Альфа-Банк', number: '2200 1509 3341 7710', holder: 'Дмитрий С.', active: false, usedAmount: 148000, limit: 150000 }
+                { id: 'card1', bank: 'Т-Банк', number: '2200 7007 0000 0001', holder: 'Оператор №1', active: true, usedAmount: 0, limit: 150000 }
             ],
-            orders: [
-                {
-                    id: 'ORD-1041',
-                    createdAt: new Date(Date.now() - 3600 * 1000 * 2).toISOString(),
-                    userId: '591024',
-                    username: '@dmitry_msk',
-                    city: 'Москва',
-                    district: 'Центральный (ЦАО)',
-                    productName: 'Премиум комплект Max',
-                    amount: 4990,
-                    paymentMethod: 'Карта РФ',
-                    cardInfo: 'Сбербанк • 2202 2063 4519 8821 (Марина К.)',
-                    status: 'completed', // waiting_payment | checking | completed | rejected
-                    receiptName: 'sber_check_8841.jpg',
-                    receiptPreview: null
+            orders: [] // Полностью пустой журнал заказов (0 выручки, 0 фейковых заявок)
+        };
+
+        let state = loadState();
+
+        // Состояние сессии локального симулятора бота
+        let simSession = {
+            userId: '100001',
+            username: '@client_preview',
+            step: 'main_menu',
+            selectedCity: null,
+            selectedProduct: null,
+            selectedDistrict: null,
+            currentOrderId: null,
+            searchTimerId: null,
+            searchCountdownId: null
+        };
+
+        // Состояние реального Telegram Long Polling
+        let pollingActive = false;
+        let pollingAbortController = null;
+        let lastUpdateId = 0;
+        let realBotSessions = {};
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        ...JSON.parse(JSON.stringify(defaultState)),
+                        ...parsed,
+                        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+                    };
                 }
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Ошибка сохранения localStorage:', e);
+            }
+            updateDashboardStats();
+        }
+
+        function resetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            renderAllCRM();
+            restartBotSession();
+            showToast('База данных полностью обнулена. Все показатели сброшены в 0.', 'info');
+        }
             ]
         };
 
@@ -685,10 +750,19 @@
                     keyboardHtml += `<div class="grid grid-cols-${row.length} gap-1">`;
                     row.forEach(btn => {
                         const payloadAttr = btn.payload ? `data-payload="${escapeHtml(btn.payload)}"` : '';
+                        const copyAttr = btn.copyText ? `data-copy="${escapeHtml(btn.copyText)}"` : '';
+                        let styleClass = '';
+                        if (state.settings.useColoredButtons && btn.style) {
+                            if (btn.style === 'primary') styleClass = 'tg-btn-primary';
+                            if (btn.style === 'success') styleClass = 'tg-btn-success';
+                            if (btn.style === 'danger') styleClass = 'tg-btn-danger';
+                        }
+                        const copyIcon = btn.copyText ? `<i class="fa-regular fa-copy text-[10px] opacity-80 ml-1"></i>` : '';
+
                         keyboardHtml += `
-                            <button onclick="handleBotInlineClick('${btn.action}', this.dataset.payload || '')" ${payloadAttr}
-                                class="tg-inline-btn text-white text-xs font-medium py-2 px-2.5 rounded-lg text-center border border-sky-400/20 shadow-sm cursor-pointer">
-                                ${escapeHtml(btn.text)}
+                            <button onclick="handleBotInlineClick('${btn.action}', this.dataset.payload || '', this.dataset.copy || '')" ${payloadAttr} ${copyAttr}
+                                class="tg-inline-btn ${styleClass} text-white text-xs font-medium py-2 px-2.5 rounded-lg text-center border border-sky-400/20 shadow-sm cursor-pointer flex items-center justify-center gap-1">
+                                <span>${escapeHtml(btn.text)}</span>${copyIcon}
                             </button>
                         `;
                     });
@@ -709,15 +783,56 @@
             chat.scrollTop = chat.scrollHeight;
         }
 
+        function copyToClipboardSafe(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Скопировано в буфер: ${text}`, 'success');
+            } catch (e) {
+                showToast('Не удалось скопировать текст', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function restartBotSession() {
+            clearBotTimers();
+            simSession.step = 'main_menu';
+            simSession.selectedCity = null;
+            simSession.selectedProduct = null;
+            simSession.selectedDistrict = null;
+            simSession.currentOrderId = null;
+
+            document.getElementById('tg-chat-messages').innerHTML = '';
+            document.getElementById('receipt-upload-bar').classList.add('hidden');
+            updateSimStepLabel('Главное меню');
+
+            sendBotMessage(escapeHtml(state.settings.welcomeText), [
+                [
+                    { text: '🛍 КУПИТЬ', action: 'menu_buy', style: 'success' },
+                    { text: '📞 КОНТАКТЫ', action: 'menu_contacts', style: 'primary' }
+                ]
+            ]);
+        }
+
         /**
          * Обработка нажатий на inline-кнопки в симуляторе бота
          */
-        function handleBotInlineClick(action, payload) {
+        function handleBotInlineClick(action, payload, copyText) {
+            if (action === 'copy_card' && copyText) {
+                copyToClipboardSafe(copyText);
+                return;
+            }
+
             // 1. Главное меню -> КУПИТЬ
             if (action === 'menu_buy') {
                 appendUserMessage('🛍 КУПИТЬ');
                 if (state.cities.length === 0) {
-                    sendBotMessage('⚠️ В данный момент нет доступных городов. Попробуйте позже.', [
+                    sendBotMessage('⚠️ В данный момент нет доступных городов. Добавьте их в CRM.', [
                         [{ text: '🏠 В главное меню', action: 'back_main' }]
                     ]);
                     return;
@@ -725,7 +840,7 @@
                 simSession.step = 'select_city';
                 updateSimStepLabel('Шаг 1/4: Выбор города');
 
-                const cityButtons = state.cities.map(c => ([{ text: `🏙 ${c.name}`, action: 'choose_city', payload: c.id }]));
+                const cityButtons = state.cities.map(c => ([{ text: `🏙 ${c.name}`, action: 'choose_city', payload: c.id, style: 'primary' }]));
                 cityButtons.push([{ text: '🔙 Главное меню', action: 'back_main' }]);
 
                 sendBotMessage('📍 <b>Шаг 1 из 4. Выберите ваш город:</b>', cityButtons);
@@ -737,7 +852,7 @@
                 updateSimStepLabel('Раздел: Контакты');
                 sendBotMessage(escapeHtml(state.settings.contactsText), [
                     [
-                        { text: '🛍 Перейти к покупкам', action: 'menu_buy' },
+                        { text: '🛍 Перейти к покупкам', action: 'menu_buy', style: 'success' },
                         { text: '🔙 В меню', action: 'back_main' }
                     ]
                 ]);
@@ -751,8 +866,8 @@
                 updateSimStepLabel('Главное меню');
                 sendBotMessage(escapeHtml(state.settings.welcomeText), [
                     [
-                        { text: '🛍 КУПИТЬ', action: 'menu_buy' },
-                        { text: '📞 КОНТАКТЫ', action: 'menu_contacts' }
+                        { text: '🛍 КУПИТЬ', action: 'menu_buy', style: 'success' },
+                        { text: '📞 КОНТАКТЫ', action: 'menu_contacts', style: 'primary' }
                     ]
                 ]);
             }
@@ -778,7 +893,8 @@
                 const prodButtons = activeProducts.map(p => ([{
                     text: `${p.name} — ${p.price.toLocaleString('ru-RU')} ₽ (ост. ${p.stock})`,
                     action: 'choose_product',
-                    payload: p.id
+                    payload: p.id,
+                    style: 'primary'
                 }]));
                 prodButtons.push([{ text: '🔙 Изменить город', action: 'menu_buy' }]);
 
@@ -806,7 +922,8 @@
                 const distButtons = districts.map(d => ([{
                     text: `📍 ${d}`,
                     action: 'choose_district',
-                    payload: d
+                    payload: d,
+                    style: 'primary'
                 }]));
                 distButtons.push([{ text: '🔙 Назад к товарам', action: 'choose_city', payload: simSession.selectedCity.id }]);
 
@@ -835,8 +952,8 @@
                     `💳 <b>Шаг 4 из 4. Выберите способ оплаты:</b>`,
                     [
                         [{ text: '⚡ СБП (Система быстрых платежей)', action: 'pay_sbp' }],
-                        [{ text: '💳 С карты на карту РФ', action: 'pay_card_rf' }],
-                        [{ text: '❌ Отменить заказ', action: 'back_main' }]
+                        [{ text: '💳 С карты на карту РФ', action: 'pay_card_rf', style: 'success' }],
+                        [{ text: '❌ Отменить заказ', action: 'back_main', style: 'danger' }]
                     ]
                 );
             }
@@ -848,7 +965,7 @@
                     `🚫 <b>Оплата через СБП временно недоступна!</b>\n\n` +
                     `Шлюз СБП находится на техническом обслуживании. Пожалуйста, воспользуйтесь переводом <b>«С карты на карту РФ»</b> — реквизиты выдаются в автоматическом режиме.`,
                     [
-                        [{ text: '💳 Оплатить с карты на карту РФ', action: 'pay_card_rf' }],
+                        [{ text: '💳 Оплатить с карты на карту РФ', action: 'pay_card_rf', style: 'success' }],
                         [{ text: '🔙 В главное меню', action: 'back_main' }]
                     ]
                 );
@@ -860,7 +977,7 @@
                 startRequisitesSearch();
             }
 
-            // 9. Ускорить подбор реквизитов (удобная кнопка для тестирования оператором)
+            // 9. Ускорить подбор реквизитов
             else if (action === 'skip_wait_timer') {
                 if (simSession.step === 'searching_requisites') {
                     clearBotTimers();
@@ -963,6 +1080,12 @@
             // Показываем панель загрузки чека в симуляторе
             document.getElementById('receipt-upload-bar').classList.remove('hidden');
 
+            const cardButtons = [];
+            if (state.settings.useCopyButton) {
+                cardButtons.push([{ text: `📋 Скопировать карту: ${card.number}`, action: 'copy_card', copyText: card.number.replace(/\s+/g, ''), style: 'primary' }]);
+            }
+            cardButtons.push([{ text: '❌ Отменить заявку', action: 'back_main', style: 'danger' }]);
+
             sendBotMessage(
                 `✅ <b>Реквизиты успешно зарезервированы!</b>\n` +
                 `Номер вашей заявки: <b>#${orderId}</b>\n\n` +
@@ -971,9 +1094,7 @@
                 `👤 Получатель: <b>${escapeHtml(card.holder)}</b>\n` +
                 `💰 Сумма перевода: <b>${amount.toLocaleString('ru-RU')} ₽</b>\n\n` +
                 `📸 <b>ВАЖНО:</b> Переведите точную сумму одним платежом и <b>отправьте чек (скриншот или PDF)</b> в этот чат для автоматической проверки.`,
-                [
-                    [{ text: '❌ Отменить заявку', action: 'back_main' }]
-                ]
+                cardButtons
             );
 
             showToast(`Новая заявка #${orderId} (${amount} ₽) создана в CRM!`, 'info');
@@ -1131,8 +1252,46 @@
             if (pollingActive && order.realChatId) {
                 tgApiCall('sendMessage', {
                     chat_id: order.realChatId,
-                    text: `🎉 *Оплата по заявке #${order.id} подтверждена!*\n\n📦 Товар: *${order.productName}*\n📍 Район: *${order.city}, ${order.district}*\n\nСпасибо за покупку!`,
-                    parse_mode: 'Markdown'
+                    text: `🎉 <b>Оплата по заявке #${escapeHtml(order.id)} подтверждена!</b>\n\n📦 Товар: <b>${escapeHtml(order.productName)}</b>\n📍 Локация: <b>${escapeHtml(order.city)}, ${escapeHtml(order.district)}</b>\n\n🔑 <b>Код получения:</b> <code>ACCESS-${Math.random().toString(36).substring(2, 8).toUpperCase()}</code>\n\nСпасибо за покупку!`,
+                    parse_mode: 'HTML',
+                    reply_markup: buildTgInlineKeyboard([
+                        [{ text: '🛍 Сделать новый заказ', callback_data: 'buy:', style: 'success' }]
+                    ])
+                });
+            }
+        }
+
+        function rejectOrder(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = 'rejected';
+            saveState();
+            renderAllCRM();
+            closeOrderModal();
+            showToast(`Заявка #${order.id} отклонена.`, 'error');
+
+            if (order.userId === simSession.userId) {
+                sendBotMessage(
+                    `❌ <b>Оплата по заявке #${order.id} не подтверждена.</b>\n\n` +
+                    `Чек не прошел проверку или средства не поступили на счет. Если произошла ошибка, свяжитесь с поддержкой в разделе «КОНТАКТЫ».`,
+                    [
+                        [
+                            { text: '📞 КОНТАКТЫ', action: 'menu_contacts', style: 'primary' },
+                            { text: '🏠 В меню', action: 'back_main' }
+                        ]
+                    ]
+                );
+            }
+
+            if (pollingActive && order.realChatId) {
+                tgApiCall('sendMessage', {
+                    chat_id: order.realChatId,
+                    text: `❌ <b>Оплата по заявке #${escapeHtml(order.id)} отклонена.</b>\nОбратитесь в поддержку через раздел «КОНТАКТЫ».`,
+                    parse_mode: 'HTML',
+                    reply_markup: buildTgInlineKeyboard([
+                        [{ text: '📞 КОНТАКТЫ', callback_data: 'contacts:', style: 'primary' }]
+                    ])
                 });
             }
         }
@@ -1542,6 +1701,8 @@
             document.getElementById('cfg-min-wait').value = state.settings.minWaitSec;
             document.getElementById('cfg-max-wait').value = state.settings.maxWaitSec;
             document.getElementById('cfg-bot-token').value = state.settings.botToken || '';
+            document.getElementById('cfg-colored-buttons').checked = !!state.settings.useColoredButtons;
+            document.getElementById('cfg-copy-button').checked = !!state.settings.useCopyButton;
         }
 
         function saveBotSettings() {
@@ -1550,9 +1711,12 @@
             state.settings.minWaitSec = Math.max(2, parseInt(document.getElementById('cfg-min-wait').value) || 5);
             state.settings.maxWaitSec = Math.min(120, Math.max(state.settings.minWaitSec, parseInt(document.getElementById('cfg-max-wait').value) || 15));
             state.settings.botToken = document.getElementById('cfg-bot-token').value.trim();
+            state.settings.useColoredButtons = document.getElementById('cfg-colored-buttons').checked;
+            state.settings.useCopyButton = document.getElementById('cfg-copy-button').checked;
 
             saveState();
-            showToast('Настройки бота и контакты успешно обновлены!', 'success');
+            restartBotSession();
+            showToast('Настройки бота и оформление кнопок обновлены!', 'success');
         }
 
         function renderAllCRM() {
@@ -1565,22 +1729,417 @@
 
         /**
          * ============================================================================
-         * ИНТЕГРАЦИЯ С РЕАЛЬНЫМ TELEGRAM BOT API (LONG POLLING ИЗ БРАУЗЕРА)
+         * ИНТЕГРАЦИЯ С РЕАЛЬНЫМ TELEGRAM BOT API (ИСПРАВЛЕННЫЙ LONG POLLING + API 9.x)
          * ============================================================================
          */
-        async function tgApiCall(method, body = {}) {
+        function buildTgInlineKeyboard(rows) {
+            return {
+                inline_keyboard: rows.map(row => row.map(btn => {
+                    const buttonObj = { text: btn.text };
+                    if (btn.callback_data) buttonObj.callback_data = btn.callback_data;
+                    if (btn.copy_text && state.settings.useCopyButton) {
+                        buttonObj.copy_text = { text: btn.copy_text };
+                    }
+                    if (btn.style && state.settings.useColoredButtons) {
+                        buttonObj.style = btn.style; // 'primary' | 'success' | 'danger'
+                    }
+                    return buttonObj;
+                }))
+            };
+        }
+
+        async function tgApiCall(method, body = {}, signal = null) {
             const token = state.settings.botToken;
             if (!token) return null;
             try {
-                const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+                const fetchOptions = {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
-                });
-                return await res.json();
+                };
+                if (signal) fetchOptions.signal = signal;
+
+                const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, fetchOptions);
+                const json = await res.json();
+                if (!json.ok && json.description) {
+                    console.warn(`TG API [${method}] warning:`, json.description);
+                }
+                return json;
             } catch (err) {
-                console.error('Telegram API Error:', err);
+                if (err.name !== 'AbortError') {
+                    console.error(`Telegram API [${method}] Error:`, err);
+                }
                 return null;
+            }
+        }
+
+        async function syncBotProfileCommands() {
+            const tokenInput = document.getElementById('cfg-bot-token').value.trim();
+            if (tokenInput) {
+                state.settings.botToken = tokenInput;
+                saveState();
+            }
+            if (!state.settings.botToken) {
+                showToast('Сначала укажите токен бота от @BotFather', 'warning');
+                return;
+            }
+
+            const cmdRes = await tgApiCall('setMyCommands', {
+                commands: [
+                    { command: 'start', description: '🛍 Главное меню магазина' },
+                    { command: 'buy', description: '🛒 Оформить заказ' },
+                    { command: 'contacts', description: '📞 Контакты и поддержка' }
+                ]
+            });
+
+            await tgApiCall('setMyDescription', {
+                description: state.settings.welcomeText.slice(0, 512)
+            });
+
+            if (cmdRes && cmdRes.ok) {
+                showToast('Меню команд (/start, /buy, /contacts) и описание бота успешно обновлены в Telegram!', 'success');
+            } else {
+                showToast('Не удалось обновить команды. Проверьте токен бота.', 'error');
+            }
+        }
+
+        async function toggleRealTelegramBot() {
+            const tokenInput = document.getElementById('cfg-bot-token').value.trim();
+            const btn = document.getElementById('btn-toggle-polling');
+            const dot = document.getElementById('api-status-dot');
+            const statusText = document.getElementById('api-status-text');
+
+            if (pollingActive) {
+                pollingActive = false;
+                if (pollingAbortController) {
+                    pollingAbortController.abort();
+                    pollingAbortController = null;
+                }
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Запустить реального бота';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-sky-600', 'hover:bg-sky-500');
+                dot.classList.replace('bg-emerald-400', 'bg-slate-500');
+                statusText.textContent = 'Симулятор (Офлайн)';
+                showToast('Опрос реального Telegram API остановлен', 'info');
+                return;
+            }
+
+            if (!tokenInput) {
+                showToast('Введите токен бота от @BotFather!', 'error');
+                return;
+            }
+
+            state.settings.botToken = tokenInput;
+            saveState();
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Подключение...';
+
+            // 1. Проверяем валидность токена
+            const me = await tgApiCall('getMe');
+            if (!me || !me.ok) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Запустить реального бота';
+                showToast('Неверный токен бота или нет доступа к api.telegram.org', 'error');
+                return;
+            }
+
+            // 2. Сбрасываем старый webhook, чтобы избежать ошибки 409 Conflict при getUpdates
+            await tgApiCall('deleteWebhook', { drop_pending_updates: false });
+
+            // 3. Регистрируем актуальные команды бота
+            await syncBotProfileCommands();
+
+            pollingActive = true;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-stop"></i> Остановить реального бота';
+            btn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+            btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+            dot.classList.replace('bg-slate-500', 'bg-emerald-400');
+            statusText.textContent = `Live: @${me.result.username}`;
+            showToast(`Бот @${me.result.username} запущен в реальном Telegram!`, 'success');
+
+            pollTelegramUpdates();
+        }
+
+        async function pollTelegramUpdates() {
+            if (!pollingActive) return;
+
+            pollingAbortController = new AbortController();
+            const data = await tgApiCall('getUpdates', {
+                offset: lastUpdateId + 1,
+                timeout: 15,
+                allowed_updates: ['message', 'callback_query']
+            }, pollingAbortController.signal);
+
+            if (data && data.ok && Array.isArray(data.result)) {
+                for (const update of data.result) {
+                    if (update.update_id >= lastUpdateId + 1) {
+                        lastUpdateId = update.update_id;
+                        try {
+                            await processRealTelegramUpdate(update);
+                        } catch (err) {
+                            console.error('Ошибка обработки апдейта TG:', err);
+                        }
+                    }
+                }
+            }
+
+            if (pollingActive) {
+                setTimeout(pollTelegramUpdates, 300);
+            }
+        }
+
+        async function sendRealMainMenu(chatId) {
+            await tgApiCall('sendMessage', {
+                chat_id: chatId,
+                text: escapeHtml(state.settings.welcomeText),
+                parse_mode: 'HTML',
+                reply_markup: buildTgInlineKeyboard([
+                    [
+                        { text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' },
+                        { text: '📞 КОНТАКТЫ', callback_data: 'contacts:', style: 'primary' }
+                    ]
+                ])
+            });
+        }
+
+        async function processRealTelegramUpdate(update) {
+            // 1. Обработка нажатий inline-кнопок в реальном Telegram
+            if (update.callback_query) {
+                const cb = update.callback_query;
+                const chatId = cb.message.chat.id;
+                const username = cb.from.username ? `@${cb.from.username}` : (cb.from.first_name || `ID:${chatId}`);
+                const colonIdx = cb.data.indexOf(':');
+                const action = colonIdx !== -1 ? cb.data.slice(0, colonIdx) : cb.data;
+                const payload = colonIdx !== -1 ? cb.data.slice(colonIdx + 1) : '';
+
+                await tgApiCall('answerCallbackQuery', { callback_query_id: cb.id });
+                if (!realBotSessions[chatId]) realBotSessions[chatId] = { username };
+                const sess = realBotSessions[chatId];
+
+                if (action === 'main') {
+                    await sendRealMainMenu(chatId);
+                } else if (action === 'buy') {
+                    if (state.cities.length === 0) {
+                        await tgApiCall('sendMessage', {
+                            chat_id: chatId,
+                            text: '⚠️ В данный момент нет доступных городов.',
+                            reply_markup: buildTgInlineKeyboard([[{ text: '🏠 В меню', callback_data: 'main:' }]])
+                        });
+                        return;
+                    }
+                    const kb = state.cities.map(c => ([{ text: `🏙 ${c.name}`, callback_data: `city:${c.id}`, style: 'primary' }]));
+                    kb.push([{ text: '🔙 Главное меню', callback_data: 'main:' }]);
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: '📍 <b>Шаг 1 из 4. Выберите ваш город:</b>',
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard(kb)
+                    });
+                } else if (action === 'contacts') {
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: escapeHtml(state.settings.contactsText),
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard([
+                            [
+                                { text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' },
+                                { text: '🔙 В меню', callback_data: 'main:' }
+                            ]
+                        ])
+                    });
+                } else if (action === 'city') {
+                    const city = state.cities.find(c => c.id === payload);
+                    if (!city) return;
+                    sess.city = city;
+                    const activeProducts = state.products.filter(p => p.active && p.stock > 0);
+                    if (activeProducts.length === 0) {
+                        await tgApiCall('sendMessage', {
+                            chat_id: chatId,
+                            text: '😔 К сожалению, товары временно закончились.',
+                            reply_markup: buildTgInlineKeyboard([[{ text: '🔙 Изменить город', callback_data: 'buy:' }]])
+                        });
+                        return;
+                    }
+                    const kb = activeProducts.map(p => ([{
+                        text: `${p.name} — ${p.price.toLocaleString('ru-RU')} ₽ (ост. ${p.stock})`,
+                        callback_data: `prod:${p.id}`,
+                        style: 'primary'
+                    }]));
+                    kb.push([{ text: '🔙 Изменить город', callback_data: 'buy:' }]);
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: `🏙 Город: <b>${escapeHtml(city.name)}</b>\n\n📦 <b>Шаг 2 из 4. Выберите товар из наличия:</b>`,
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard(kb)
+                    });
+                } else if (action === 'prod') {
+                    const prod = state.products.find(p => p.id === payload);
+                    if (!prod || !sess.city) return;
+                    sess.product = prod;
+                    const kb = sess.city.districts.map((d, idx) => ([{
+                        text: `📍 ${d}`,
+                        callback_data: `dist:${idx}`,
+                        style: 'primary'
+                    }]));
+                    kb.push([{ text: '🔙 Назад к товарам', callback_data: `city:${sess.city.id}` }]);
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: `📦 Товар: <b>${escapeHtml(prod.name)}</b> (${prod.price.toLocaleString('ru-RU')} ₽)\n\n🗺 <b>Шаг 3 из 4. Выберите удобный район:</b>`,
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard(kb)
+                    });
+                } else if (action === 'dist') {
+                    const distName = sess.city?.districts[parseInt(payload)];
+                    if (!distName || !sess.product) return;
+                    sess.district = distName;
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: `🧾 <b>Проверьте заказ:</b>\n• Город: <b>${escapeHtml(sess.city.name)}</b>\n• Район: <b>${escapeHtml(distName)}</b>\n• Товар: <b>${escapeHtml(sess.product.name)}</b>\n• Итого: <b>${sess.product.price.toLocaleString('ru-RU')} ₽</b>\n\n💳 <b>Шаг 4 из 4. Выберите способ оплаты:</b>`,
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard([
+                            [{ text: '⚡ СБП (Система быстрых платежей)', callback_data: 'sbp:' }],
+                            [{ text: '💳 С карты на карту РФ', callback_data: 'card_rf:', style: 'success' }],
+                            [{ text: '❌ Отменить заказ', callback_data: 'main:', style: 'danger' }]
+                        ])
+                    });
+                } else if (action === 'sbp') {
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: '🚫 <b>Оплата через СБП временно недоступна!</b>\n\nПожалуйста, выберите перевод <b>«С карты на карту РФ»</b> — реквизиты выдаются автоматически.',
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard([
+                            [{ text: '💳 Оплатить с карты на карту РФ', callback_data: 'card_rf:', style: 'success' }],
+                            [{ text: '🔙 В главное меню', callback_data: 'main:' }]
+                        ])
+                    });
+                } else if (action === 'card_rf') {
+                    if (!sess.product || !sess.city || sess.isSearching) return;
+                    sess.isSearching = true;
+
+                    const minS = Math.max(2, parseInt(state.settings.minWaitSec) || 5);
+                    const maxS = Math.min(120, Math.max(minS, parseInt(state.settings.maxWaitSec) || 20));
+                    const waitMs = (Math.floor(Math.random() * (maxS - minS + 1)) + minS) * 1000;
+
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: `⏳ <b>Идет подбор свободных реквизитов РФ...</b>\n\nБронируем карту под сумму <b>${sess.product.price.toLocaleString('ru-RU')} ₽</b>. Обычно это занимает до 2 минут, пожалуйста, ожидайте.`,
+                        parse_mode: 'HTML'
+                    });
+
+                    setTimeout(async () => {
+                        sess.isSearching = false;
+                        const card = pickAvailableCard(sess.product.price);
+                        if (!card) {
+                            await tgApiCall('sendMessage', {
+                                chat_id: chatId,
+                                text: '⚠️ <b>В данный момент нет свободных реквизитов.</b>\nОператор уже обновляет карты, попробуйте через минуту.',
+                                parse_mode: 'HTML',
+                                reply_markup: buildTgInlineKeyboard([
+                                    [{ text: '🔄 Повторить подбор', callback_data: 'card_rf:', style: 'primary' }],
+                                    [{ text: '📞 КОНТАКТЫ', callback_data: 'contacts:' }]
+                                ])
+                            });
+                            return;
+                        }
+
+                        const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+                        state.orders.unshift({
+                            id: orderId,
+                            createdAt: new Date().toISOString(),
+                            userId: String(chatId),
+                            realChatId: chatId,
+                            username: sess.username,
+                            city: sess.city.name,
+                            district: sess.district,
+                            productId: sess.product.id,
+                            productName: sess.product.name,
+                            amount: sess.product.price,
+                            paymentMethod: 'Карта РФ',
+                            cardId: card.id,
+                            cardInfo: `${card.bank} • ${card.number} (${card.holder})`,
+                            status: 'waiting_payment',
+                            receiptName: null,
+                            receiptPreview: null
+                        });
+                        sess.currentOrderId = orderId;
+                        saveState();
+                        renderOrders();
+                        showToast(`Реальный заказ #${orderId} от ${sess.username}!`, 'info');
+
+                        const cleanCardNum = card.number.replace(/\s+/g, '');
+                        const kbRows = [];
+                        if (state.settings.useCopyButton) {
+                            kbRows.push([{ text: `📋 Скопировать номер карты`, copy_text: cleanCardNum, style: 'primary' }]);
+                        }
+                        kbRows.push([{ text: '❌ Отменить заявку', callback_data: 'main:', style: 'danger' }]);
+
+                        await tgApiCall('sendMessage', {
+                            chat_id: chatId,
+                            text: `✅ <b>Реквизиты зарезервированы (Заявка #${orderId})</b>\n\n🏦 Банк: <b>${escapeHtml(card.bank)}</b>\n💳 Карта: <code>${escapeHtml(card.number)}</code>\n👤 Получатель: <b>${escapeHtml(card.holder)}</b>\n💰 Сумма: <b>${sess.product.price.toLocaleString('ru-RU')} ₽</b>\n\n📸 <b>Отправьте фото или PDF-файл чека в этот чат</b> после перевода!`,
+                            parse_mode: 'HTML',
+                            reply_markup: buildTgInlineKeyboard(kbRows)
+                        });
+                    }, waitMs);
+                }
+            }
+
+            // 2. Обработка входящих сообщений и реальных фото/документов чеков
+            if (update.message) {
+                const msg = update.message;
+                const chatId = msg.chat.id;
+                const username = msg.from.username ? `@${msg.from.username}` : (msg.from.first_name || `ID:${chatId}`);
+                if (!realBotSessions[chatId]) realBotSessions[chatId] = { username };
+                const sess = realBotSessions[chatId];
+
+                // Прием чека (фото или документ)
+                if ((msg.photo || msg.document) && sess.currentOrderId) {
+                    const order = state.orders.find(o => o.id === sess.currentOrderId);
+                    if (order) {
+                        order.status = 'checking';
+                        order.receiptName = msg.document ? (msg.document.file_name || 'receipt.pdf') : 'telegram_photo_receipt.jpg';
+
+                        // Скачиваем прямую ссылку на фото чека через getFile для отображения в CRM
+                        try {
+                            const fileId = msg.photo ? msg.photo[msg.photo.length - 1].file_id : (msg.document.mime_type?.startsWith('image/') ? msg.document.file_id : null);
+                            if (fileId) {
+                                const fileInfo = await tgApiCall('getFile', { file_id: fileId });
+                                if (fileInfo && fileInfo.ok && fileInfo.result.file_path) {
+                                    order.receiptPreview = `https://api.telegram.org/file/bot${state.settings.botToken}/${fileInfo.result.file_path}`;
+                                }
+                            }
+                        } catch (e) {
+                            console.warn('Не удалось получить превью файла из TG:', e);
+                        }
+
+                        saveState();
+                        renderOrders();
+                        showToast(`🔔 Клиент ${username} прислал чек по #${order.id}!`, 'warning');
+
+                        await tgApiCall('sendMessage', {
+                            chat_id: chatId,
+                            text: `📩 <b>Чек по заявке #${order.id} получен и передан оператору!</b>\nОжидайте подтверждения оплаты.`,
+                            parse_mode: 'HTML',
+                            reply_markup: buildTgInlineKeyboard([[{ text: '🏠 В главное меню', callback_data: 'main:' }]])
+                        });
+                        sess.currentOrderId = null;
+                        return;
+                    }
+                }
+
+                const text = (msg.text || '').trim().toLowerCase();
+                if (text === '/contacts') {
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: escapeHtml(state.settings.contactsText),
+                        parse_mode: 'HTML',
+                        reply_markup: buildTgInlineKeyboard([[{ text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' }]])
+                    });
+                    return;
+                }
+
+                await sendRealMainMenu(chatId);
             }
         }
 
