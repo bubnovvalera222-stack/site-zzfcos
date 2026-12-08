@@ -460,6 +460,7 @@
          * ============================================================================
          */
         const STORAGE_KEY = 'tg_crm_autoshop_prod_v3';
+        const BUILTIN_BOT_TOKEN = '9188804763:AAHcyhYeMGNs4TSn9d-_EZLCfzYcFpVhcBg';
 
         const defaultState = {
             settings: {
@@ -467,7 +468,8 @@
                 contactsText: "📞 КОНТАКТЫ МАГАЗИНА И ПОДДЕРЖКИ:\n\n• Оператор по заказам: @shop_support_24\n• Техническая поддержка: @tech_help_bot\n• Информационный канал: @shop_news_official\n• График работы поддержки: 09:00 – 23:00 (МСК)\n• Автопродажи в боте: Круглосуточно 24/7",
                 minWaitSec: 5,
                 maxWaitSec: 25,
-                botToken: "",
+                botToken: BUILTIN_BOT_TOKEN,
+                autoStartBot: true,
                 useColoredButtons: true,
                 useCopyButton: true
             },
@@ -511,11 +513,15 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    return {
+                    const merged = {
                         ...JSON.parse(JSON.stringify(defaultState)),
                         ...parsed,
                         settings: { ...defaultState.settings, ...(parsed.settings || {}) }
                     };
+                    if (!merged.settings.botToken) {
+                        merged.settings.botToken = BUILTIN_BOT_TOKEN;
+                    }
+                    return merged;
                 }
             } catch (e) {
                 console.error('Ошибка чтения localStorage:', e);
@@ -1643,15 +1649,20 @@
          * ИНТЕГРАЦИЯ С РЕАЛЬНЫМ TELEGRAM BOT API (ИСПРАВЛЕННЫЙ LONG POLLING + API 9.x)
          * ============================================================================
          */
-        function buildTgInlineKeyboard(rows) {
+        function buildTgInlineKeyboard(rows, safeFallback = false) {
             return {
                 inline_keyboard: rows.map(row => row.map(btn => {
                     const buttonObj = { text: btn.text };
-                    if (btn.callback_data) buttonObj.callback_data = btn.callback_data;
-                    if (btn.copy_text && state.settings.useCopyButton) {
-                        buttonObj.copy_text = { text: btn.copy_text };
+                    if (btn.callback_data) {
+                        buttonObj.callback_data = btn.callback_data;
+                    } else if (btn.copy_text) {
+                        if (!safeFallback && state.settings.useCopyButton) {
+                            buttonObj.copy_text = { text: btn.copy_text };
+                        } else {
+                            buttonObj.callback_data = `copy:${btn.copy_text}`;
+                        }
                     }
-                    if (btn.style && state.settings.useColoredButtons) {
+                    if (!safeFallback && btn.style && state.settings.useColoredButtons) {
                         buttonObj.style = btn.style; // 'primary' | 'success' | 'danger'
                     }
                     return buttonObj;
@@ -1659,8 +1670,23 @@
             };
         }
 
+        function stripAdvancedButtonProps(replyMarkup) {
+            if (!replyMarkup || !Array.isArray(replyMarkup.inline_keyboard)) return replyMarkup;
+            return {
+                inline_keyboard: replyMarkup.inline_keyboard.map(row => row.map(btn => {
+                    const clean = { text: btn.text };
+                    if (btn.callback_data) {
+                        clean.callback_data = btn.callback_data;
+                    } else if (btn.copy_text && btn.copy_text.text) {
+                        clean.callback_data = `copy:${btn.copy_text.text}`;
+                    }
+                    return clean;
+                }))
+            };
+        }
+
         async function tgApiCall(method, body = {}, signal = null) {
-            const token = state.settings.botToken;
+            const token = (state.settings.botToken || BUILTIN_BOT_TOKEN).trim();
             if (!token) return null;
             try {
                 const fetchOptions = {
@@ -1672,6 +1698,19 @@
 
                 const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, fetchOptions);
                 const json = await res.json();
+
+                // Автоматический fallback, если Telegram отклонил новые поля разметки (style / copy_text)
+                if (!json.ok && json.description && body.reply_markup && /style|copy_text|BUTTON_|Bad Request/i.test(json.description)) {
+                    const fallbackBody = { ...body, reply_markup: stripAdvancedButtonProps(body.reply_markup) };
+                    const retryRes = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(fallbackBody),
+                        ...(signal ? { signal } : {})
+                    });
+                    return await retryRes.json();
+                }
+
                 if (!json.ok && json.description) {
                     console.warn(`TG API [${method}] warning:`, json.description);
                 }
@@ -1703,25 +1742,28 @@
                 ]
             });
 
-            await tgApiCall('setMyDescription', {
+            const descRes = await tgApiCall('setMyDescription', {
                 description: state.settings.welcomeText.slice(0, 512)
             });
 
             if (cmdRes && cmdRes.ok) {
-                showToast('Меню команд (/start, /buy, /contacts) и описание бота успешно обновлены в Telegram!', 'success');
+                showToast('Меню команд и описание бота в Telegram обновлены!', 'success');
             } else {
-                showToast('Не удалось обновить команды. Проверьте токен бота.', 'error');
+                showToast('Не удалось обновить команды в Telegram API', 'warning');
             }
         }
 
-        async function toggleRealTelegramBot() {
-            const tokenInput = document.getElementById('cfg-bot-token').value.trim();
+        async function toggleRealTelegramBot(forceStart = false) {
+            const tokenInputEl = document.getElementById('cfg-bot-token');
+            const tokenInput = (tokenInputEl ? tokenInputEl.value.trim() : '') || state.settings.botToken || BUILTIN_BOT_TOKEN;
             const btn = document.getElementById('btn-toggle-polling');
             const dot = document.getElementById('api-status-dot');
             const statusText = document.getElementById('api-status-text');
 
-            if (pollingActive) {
+            if (pollingActive && !forceStart) {
                 pollingActive = false;
+                state.settings.autoStartBot = false;
+                saveState();
                 if (pollingAbortController) {
                     pollingAbortController.abort();
                     pollingAbortController = null;
@@ -1735,12 +1777,16 @@
                 return;
             }
 
+            if (pollingActive && forceStart) return;
+
             if (!tokenInput) {
                 showToast('Введите токен бота от @BotFather!', 'error');
                 return;
             }
 
             state.settings.botToken = tokenInput;
+            state.settings.autoStartBot = true;
+            if (tokenInputEl) tokenInputEl.value = tokenInput;
             saveState();
 
             btn.disabled = true;
@@ -1751,7 +1797,10 @@
             if (!me || !me.ok) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-play"></i> Запустить реального бота';
-                showToast('Неверный токен бота или нет доступа к api.telegram.org', 'error');
+                dot.classList.remove('bg-emerald-400');
+                dot.classList.add('bg-rose-500');
+                statusText.textContent = 'Ошибка токена TG';
+                showToast(`Ошибка подключения к Telegram API: ${me?.description || 'нет связи с api.telegram.org'}`, 'error');
                 return;
             }
 
@@ -1766,9 +1815,10 @@
             btn.innerHTML = '<i class="fa-solid fa-stop"></i> Остановить реального бота';
             btn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
             btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
-            dot.classList.replace('bg-slate-500', 'bg-emerald-400');
+            dot.classList.remove('bg-slate-500', 'bg-rose-500');
+            dot.classList.add('bg-emerald-400');
             statusText.textContent = `Live: @${me.result.username}`;
-            showToast(`Бот @${me.result.username} запущен в реальном Telegram!`, 'success');
+            showToast(`Бот @${me.result.username} успешно запущен и принимает сообщения!`, 'success');
 
             pollTelegramUpdates();
         }
@@ -1829,7 +1879,13 @@
                 if (!realBotSessions[chatId]) realBotSessions[chatId] = { username };
                 const sess = realBotSessions[chatId];
 
-                if (action === 'main') {
+                if (action === 'copy') {
+                    await tgApiCall('sendMessage', {
+                        chat_id: chatId,
+                        text: `💳 Номер карты для копирования:\n<code>${escapeHtml(payload)}</code>`,
+                        parse_mode: 'HTML'
+                    });
+                } else if (action === 'main') {
                     await sendRealMainMenu(chatId);
                 } else if (action === 'buy') {
                     if (state.cities.length === 0) {
@@ -2062,6 +2118,9 @@
         window.onload = function() {
             renderAllCRM();
             restartBotSession();
+            if (state.settings.botToken && state.settings.autoStartBot !== false) {
+                toggleRealTelegramBot(true);
+            }
         };
     </script>
 </body>
