@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Связь рядом — Хабаровск Мессенджер</title>
+  <title>METRO MESENGER — Связь и каналы</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -18,7 +18,7 @@
             mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
           },
           boxShadow: {
-            glass: '0 20px 50px -12px rgba(2, 6, 23, 0.75)',
+            glass: '0 20px 50px -12px rgba(2, 6, 23, 0.8)',
             glow: '0 0 0 1px rgba(56, 189, 248, 0.25), 0 12px 30px -8px rgba(14, 165, 233, 0.35)'
           }
         }
@@ -26,13 +26,12 @@
     };
   </script>
   <style>
-    /* Плавный скроллбар, стеклянные поверхности и адаптивные стили QR */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.45);
     }
     ::-webkit-scrollbar-thumb {
       background: rgba(100, 116, 139, 0.45);
@@ -41,17 +40,66 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.65);
     }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes popFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-drawer-left {
+      animation: slideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-drawer-right {
+      animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-msg-pop {
+      animation: popFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     body {
+      background-color: #020617;
       background-image:
         radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.14), transparent 36%),
         radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.11), transparent 38%),
         radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.1), transparent 45%);
     }
+
     .glass-card {
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
+
     .messenger-bg {
       background-color: #0b141a;
       background-image:
@@ -60,125 +108,148 @@
         radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.07), transparent 40%);
       background-size: 22px 22px, 100% 100%, 100% 100%;
     }
+
     .bubble-in {
       background: #18222d;
       border: 1px solid rgba(51, 65, 85, 0.65);
-      border-radius: 4px 16px 16px 16px;
+      border-radius: 4px 15px 15px 15px;
     }
+
     .bubble-out {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(16, 185, 129, 0.2));
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.3), rgba(16, 185, 129, 0.2));
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px 4px 16px 16px;
+      border-radius: 15px 4px 15px 15px;
     }
+
     .qr-box canvas,
     .qr-box svg {
       max-width: 100%;
       height: auto !important;
-      border-radius: 14px;
+      border-radius: 12px;
     }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
-  <!-- Контейнер уведомлений -->
-  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Уведомления -->
+  <div id="toast-container" class="fixed top-3 right-3 left-3 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Модальное окно полноэкранного QR-кода для удобного считывания с другого телефона -->
+  <!-- Полноэкранный QR-код -->
   <div id="qr-fullscreen-modal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md p-4 flex-col items-center justify-center gap-4">
-    <div class="w-full max-w-md glass-card border border-slate-700/80 rounded-3xl p-5 sm:p-6 text-center space-y-4 shadow-2xl">
+    <div class="w-full max-w-md glass-card border border-slate-700/80 rounded-3xl p-5 text-center space-y-3.5 shadow-2xl animate-msg-pop">
       <div class="flex items-center justify-between">
-        <span id="qr-modal-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-          Прямое QR-приглашение
+        <span id="qr-modal-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          QR-приглашение METRO MESENGER
         </span>
-        <button id="close-qr-modal-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+        <button id="close-qr-modal-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
           Закрыть
         </button>
       </div>
-      <h3 id="qr-modal-title" class="text-lg font-bold text-white">Наведите камеру другого телефона</h3>
-      <div id="qr-modal-canvas-wrap" class="bg-white p-4 rounded-2xl inline-flex items-center justify-center mx-auto shadow-inner"></div>
+      <h3 id="qr-modal-title" class="text-base font-bold text-white">Наведите камеру другого устройства</h3>
+      <div id="qr-modal-canvas-wrap" class="bg-white p-3.5 rounded-2xl inline-flex items-center justify-center mx-auto shadow-inner"></div>
       <p id="qr-modal-subtitle" class="text-xs text-slate-400">
-        Поддерживается сканирование встроенной камерой или ручной код.
+        Сканируйте камерой или передайте код вручную.
       </p>
       <div class="flex gap-2">
-        <button id="qr-modal-copy-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
-          Скопировать код
+        <button id="qr-modal-copy-btn" type="button" class="flex-1 py-2 px-3.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+          Копировать код
         </button>
-        <button id="qr-modal-share-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+        <button id="qr-modal-share-btn" type="button" class="flex-1 py-2 px-3.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
           Поделиться
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно QR-подключения и списка участников (для мобильного вида и быстрого доступа с ПК) -->
-  <div id="connect-drawer-modal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 items-center justify-center overflow-y-auto">
-    <div class="w-full max-w-2xl glass-card border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">QR-подключение и участники рядом</h2>
-          <p class="text-xs text-slate-400">Прямой P2P по QR-коду, сканер камеры и активные контакты</p>
+  <!-- Выдвижное меню каналов и профиля (для мобильного экрана и быстрого доступа) -->
+  <div id="mobile-nav-drawer" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm">
+    <div id="mobile-nav-panel" class="w-80 max-w-[88vw] h-full bg-slate-900 border-r border-slate-800 flex flex-col justify-between shadow-2xl animate-drawer-left">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-xs font-extrabold text-slate-950">
+            MM
+          </span>
+          <div>
+            <div class="text-sm font-bold text-white">METRO MESENGER</div>
+            <div class="text-[10px] text-slate-400">Каналы и профиль</div>
+          </div>
         </div>
-        <button id="close-connect-modal-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+        <button id="close-mobile-nav-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+          Закрыть
+        </button>
+      </div>
+
+      <div id="mobile-drawer-slot" class="flex-1 overflow-y-auto flex flex-col min-h-0"></div>
+    </div>
+  </div>
+
+  <!-- Выдвижная панель QR-подключения и участников -->
+  <div id="connect-drawer-modal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm justify-end">
+    <div class="w-full max-w-xl h-full sm:h-auto sm:my-auto sm:mr-4 sm:rounded-3xl glass-card border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-2xl overflow-y-auto animate-drawer-right">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">QR-подключение и участники</h2>
+          <p class="text-[11px] text-slate-400">Прямой P2P по QR, сканер камеры и контакты онлайн</p>
+        </div>
+        <button id="close-connect-modal-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
           Готово
         </button>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p id="simple-guide-text" class="text-xs text-slate-400 flex-1">
-          Создавайте QR-приглашения, открывайте их во весь экран, сканируйте камерой или передавайте код вручную.
+          Покажите QR-код другому устройству или отсканируйте его камерой.
         </p>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             id="expand-qr-btn"
             type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/30 transition cursor-pointer"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/30 transition cursor-pointer"
           >
             На весь экран
           </button>
           <button
             id="reset-signaling-btn"
             type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
           >
             Сбросить
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
           id="generate-qr-btn"
           type="button"
-          class="py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
+          class="py-2 px-3 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
         >
-          Создать QR рукопожатия
+          Показать мой QR-код
         </button>
         <button
           id="generate-contact-qr-btn"
           type="button"
-          class="py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
+          class="py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
         >
-          QR-визитка и вход
+          QR-визитка
         </button>
         <button
           id="toggle-camera-btn"
           type="button"
-          class="py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
+          class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
         >
-          Сканировать камерой
+          Сканировать QR
         </button>
       </div>
 
-      <!-- Поле отображения QR-кода -->
-      <div id="qr-output-wrap" class="flex flex-col items-center justify-center bg-slate-950/90 border border-dashed border-slate-700/90 rounded-2xl p-4 min-h-[200px] gap-2">
+      <div id="qr-output-wrap" class="flex flex-col items-center justify-center bg-slate-950/90 border border-dashed border-slate-700/90 rounded-2xl p-3.5 min-h-[188px] gap-1.5">
         <div id="qr-canvas-container" class="qr-box flex items-center justify-center"></div>
-        <p id="qr-placeholder" class="text-xs text-slate-400 text-center max-w-md">
-          Нажмите «Создать QR рукопожатия» для прямого WebRTC-соединения или «QR-визитка и вход» для быстрого приглашения.
+        <p id="qr-placeholder" class="text-xs text-slate-400 text-center max-w-sm">
+          Нажмите «Показать мой QR-код» для прямого соединения или «QR-визитка» для быстрого приглашения.
         </p>
         <span id="qr-caption" class="text-[11px] font-mono text-sky-300/80 hidden"></span>
       </div>
 
-      <!-- Панель сканера камеры -->
-      <div id="camera-panel" class="hidden space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+      <div id="camera-panel" class="hidden space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-2.5">
         <div class="relative rounded-lg overflow-hidden bg-black aspect-video flex items-center justify-center">
           <video id="qr-video" class="w-full h-full object-cover" playsinline muted></video>
           <canvas id="qr-scan-canvas" class="hidden"></canvas>
@@ -196,12 +267,11 @@
         </div>
       </div>
 
-      <!-- Ручной обмен кодом при необходимости -->
-      <details class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs">
+      <details class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs">
         <summary class="cursor-pointer text-slate-300 font-medium select-none">
           Ручной обмен сигнальным кодом
         </summary>
-        <div class="mt-3 space-y-3">
+        <div class="mt-2.5 space-y-2.5">
           <div class="space-y-1">
             <div class="flex items-center justify-between">
               <label for="outgoing-signal-text" class="text-[11px] text-slate-400">Ваш исходящий код:</label>
@@ -210,14 +280,14 @@
                 type="button"
                 class="text-xs text-sky-400 hover:text-sky-300 font-medium cursor-pointer"
               >
-                Скопировать
+                Копировать
               </button>
             </div>
             <textarea
               id="outgoing-signal-text"
               rows="2"
               readonly
-              placeholder="Сначала нажмите кнопку создания QR выше..."
+              placeholder="Сначала создайте QR-код выше..."
               class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-[11px] font-mono text-slate-300 outline-none resize-none"
             ></textarea>
           </div>
@@ -229,13 +299,13 @@
             <textarea
               id="incoming-signal-text"
               rows="2"
-              placeholder="Вставьте сюда код KHV1:... или KHV_CONTACT:..."
+              placeholder="KHV1:... или KHV_CONTACT:..."
               class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2 text-xs font-mono text-slate-200 outline-none resize-y"
             ></textarea>
             <button
               id="apply-signal-btn"
               type="button"
-              class="w-full py-2 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+              class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
             >
               Применить код
             </button>
@@ -243,100 +313,98 @@
         </div>
       </details>
 
-      <!-- Список подключённых пиров и участников онлайн -->
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Участники в сети и прямые каналы</h3>
-          <span id="peer-count-label" class="text-xs text-slate-500">0 участников онлайн</span>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Участники и каналы</h3>
+          <span id="peer-count-label" class="text-[11px] text-slate-500">0 онлайн</span>
         </div>
-        <div id="peers-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
-          <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-center">
-            Подключаемся к интернет-хабу Хабаровска...
+        <div id="peers-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+          <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 text-center">
+            Подключаемся к сети METRO MESENGER...
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно параметров сети и аудита системы -->
-  <div id="audit-drawer-modal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 items-center justify-center overflow-y-auto">
-    <div class="w-full max-w-3xl glass-card border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <!-- Выдвижная панель аудита и диагностики -->
+  <div id="audit-drawer-modal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm justify-end">
+    <div class="w-full max-w-2xl h-full sm:h-auto sm:my-auto sm:mr-4 sm:rounded-3xl glass-card border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-2xl overflow-y-auto animate-drawer-right">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Параметры синхронизации и аудит системы</h2>
-          <p class="text-xs text-slate-400">Диагностика транспорта, локального кэша, очереди и безопасности</p>
+          <h2 class="text-sm sm:text-base font-bold text-white">Аудит и диагностика METRO MESENGER</h2>
+          <p class="text-[11px] text-slate-400">Проверка транспорта, кэша IndexedDB, очереди и безопасности</p>
         </div>
-        <button id="close-audit-modal-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+        <button id="close-audit-modal-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
           Закрыть
         </button>
       </div>
 
       <p class="text-xs text-slate-400">
-        Мессенджер синхронизирует ленту через общий интернет-канал (<span id="hub-status-text" class="text-slate-200">подключение...</span>), поддерживает прямые WebRTC-соединения по QR-коду и сохраняет историю и очередь в <span class="text-slate-200 font-mono">IndexedDB</span>.
+        Канал: <span id="hub-status-text" class="text-slate-200">подключение...</span> • Локальный кэш и очередь: <span class="text-slate-200 font-mono">IndexedDB</span>.
       </p>
 
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-1.5">
         <button
           id="sim-relay-sos-btn"
           type="button"
-          class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/30 text-xs font-medium transition cursor-pointer"
+          class="px-2.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/30 text-xs font-medium transition cursor-pointer"
         >
-          Отправить привет в #амур
+          Привет в #амур
         </button>
         <button
           id="sim-duplicate-btn"
           type="button"
-          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer"
         >
-          Проверить защиту от дублей
+          Тест анти-дублей
         </button>
         <button
           id="sim-bridge-burst-btn"
           type="button"
-          class="px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/30 text-xs font-medium transition cursor-pointer"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/30 text-xs font-medium transition cursor-pointer"
         >
-          Синхронизировать очередь сейчас
+          Синхронизировать очередь
         </button>
         <button
           id="run-audit-btn"
           type="button"
-          class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer"
+          class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer"
         >
-          Запустить самопроверку
+          Запустить аудит
         </button>
       </div>
 
-      <div id="audit-report-box" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3 text-slate-300">
+      <div id="audit-report-box" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-slate-300">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-          <span class="font-bold text-white text-xs sm:text-sm">Аудит архитектуры, безопасности, QR и надёжности</span>
+          <span class="font-bold text-white text-xs sm:text-sm">Результаты аудита системы</span>
           <span id="audit-timestamp" class="font-mono text-[11px] text-slate-500">Готов</span>
         </div>
-        <div id="audit-findings-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        <div id="audit-findings-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
       </div>
     </div>
   </div>
 
-  <!-- Основной каркас в стиле Telegram / WhatsApp: на ПК — 2 колонки (список чатов слева + диалог справа), на телефоне — адаптивный стек -->
-  <div class="max-w-7xl mx-auto min-h-screen lg:h-screen lg:py-4 px-0 sm:px-4 lg:px-6 flex flex-col">
+  <!-- Основной каркас мессенджера: 2 колонки на ПК, выдвижное меню + компактный диалог на телефоне -->
+  <div class="max-w-7xl mx-auto min-h-screen lg:h-screen lg:py-3 px-0 sm:px-3 lg:px-5 flex flex-col">
     <div class="flex-1 bg-slate-900/90 border-0 sm:border border-slate-800/90 sm:rounded-3xl shadow-glass overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
 
-      <!-- ЛЕВАЯ КОЛОНКА (на ПК всегда видна как боковая панель чатов; на мобильном — вкладка «Чаты» или «Профиль») -->
-      <aside id="left-sidebar-panel" class="lg:col-span-4 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-800/90 flex flex-col bg-slate-900/95 min-h-0">
-        <!-- Верхняя панель профиля и быстрых иконок в стиле Telegram/WhatsApp -->
-        <div class="p-3.5 sm:p-4 border-b border-slate-800/90 space-y-3 bg-slate-950/40">
+      <!-- Левая панель каналов и профиля (на ПК всегда видна; на мобильном переносится в выдвижное меню) -->
+      <aside id="left-sidebar-panel" class="hidden lg:flex lg:col-span-4 border-r border-slate-800/90 flex-col bg-slate-900/95 min-h-0">
+        <div id="sidebar-header-block" class="p-3 border-b border-slate-800/90 space-y-2 bg-slate-950/40">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-sm font-extrabold text-slate-950 shrink-0 shadow">
-                ХВ
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-xs font-extrabold text-slate-950 shrink-0 shadow">
+                MM
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h1 class="text-sm sm:text-base font-bold text-white truncate">Хабаровск Связь</h1>
-                  <span id="audit-score-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-                    94/100
+                  <h1 class="text-sm font-bold text-white truncate">METRO MESENGER</h1>
+                  <span id="audit-score-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                    95/100
                   </span>
                 </div>
-                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
                   <span id="node-id-badge" class="font-mono">ID: ...</span>
                   <span>•</span>
                   <span id="outbox-badge" class="font-mono text-amber-300">Очередь: 0</span>
@@ -344,144 +412,133 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
               <button
                 id="open-connect-btn"
                 type="button"
-                title="QR-код и люди рядом"
-                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/35 transition cursor-pointer"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/35 transition cursor-pointer"
               >
-                QR / Люди
+                QR
               </button>
               <button
                 id="open-audit-btn"
                 type="button"
-                title="Аудит и сеть"
-                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
               >
                 Аудит
               </button>
             </div>
           </div>
 
-          <!-- Статус интернет-соединения и счётчики -->
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-              <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span id="net-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
               Синхронизация
             </span>
-            <div class="flex items-center gap-2 font-mono text-slate-400">
-              <span>Онлайн: <strong id="metric-peers" class="text-sky-400">0</strong></span>
+            <div class="flex items-center gap-1.5 font-mono text-slate-400">
+              <span>Людей: <strong id="metric-peers" class="text-sky-400">0</strong></span>
               <span>•</span>
-              <span>Сообщений: <strong id="metric-msgs" class="text-emerald-400">0</strong></span>
+              <span>Чат: <strong id="metric-msgs" class="text-emerald-400">0</strong></span>
               <span class="hidden">Каналов: <strong id="metric-relays">5</strong></span>
             </div>
           </div>
 
-          <!-- Поиск по сообщениям и людям (как в поиске Telegram/WhatsApp) -->
-          <div class="relative">
-            <input
-              id="search-input"
-              type="search"
-              placeholder="Поиск по каналам, сообщениям и людям..."
-              class="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition"
-            />
-          </div>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Поиск по сообщениям и районам..."
+            class="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none transition"
+          />
         </div>
 
-        <!-- Список чатов и районных каналов Хабаровска (левая колонка мессенджера) -->
-        <div id="channel-tabs" class="flex-1 overflow-y-auto p-2 space-y-1">
-          <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Чаты и каналы Хабаровска
-          </div>
-          <button type="button" data-channel="ALL" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 bg-sky-600/20 border border-sky-500/40 text-white transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-sm shrink-0">#</div>
+        <div id="channel-tabs" class="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+          <button type="button" data-channel="ALL" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 bg-sky-600/20 border border-sky-500/40 text-white transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-xs shrink-0">#</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Все ленты города</div>
-                <div class="text-[11px] text-slate-400 truncate">Общий поток сообщений и статусов</div>
+                <div class="text-xs font-semibold truncate">Все ленты</div>
+                <div class="text-[10px] text-slate-400 truncate">Общий поток сообщений</div>
               </div>
             </div>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 shrink-0">ALL</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 shrink-0">ALL</span>
           </button>
 
-          <button type="button" data-channel="KHV-CENTER" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">Ц</div>
+          <button type="button" data-channel="KHV-CENTER" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">Ц</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Центр • Общий чат</div>
-                <div class="text-[11px] text-slate-400 truncate">Площадь Ленина, Муравьёва-Амурского</div>
+                <div class="text-xs font-semibold truncate">Центр</div>
+                <div class="text-[10px] text-slate-400 truncate">Центральный район</div>
               </div>
             </div>
             <span class="text-[10px] font-mono text-slate-500 shrink-0">#центр</span>
           </button>
 
-          <button type="button" data-channel="KHV-AMUR" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">А</div>
+          <button type="button" data-channel="KHV-AMUR" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">А</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Набережная и Амур</div>
-                <div class="text-[11px] text-slate-400 truncate">Речной берег, утёс, набережная</div>
+                <div class="text-xs font-semibold truncate">Набережная и Амур</div>
+                <div class="text-[10px] text-slate-400 truncate">Речная линия и берег</div>
               </div>
             </div>
             <span class="text-[10px] font-mono text-slate-500 shrink-0">#амур</span>
           </button>
 
-          <button type="button" data-channel="KHV-NORTH" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">С</div>
+          <button type="button" data-channel="KHV-NORTH" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">С</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Северный и Краснофлотский</div>
-                <div class="text-[11px] text-slate-400 truncate">Северные микрорайоны и сопки</div>
+                <div class="text-xs font-semibold truncate">Северный</div>
+                <div class="text-[10px] text-slate-400 truncate">Северные кварталы</div>
               </div>
             </div>
             <span class="text-[10px] font-mono text-slate-500 shrink-0">#север</span>
           </button>
 
-          <button type="button" data-channel="KHV-SOUTH" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold text-xs shrink-0">Ю</div>
+          <button type="button" data-channel="KHV-SOUTH" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold text-xs shrink-0">Ю</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Южный и Индустриальный</div>
-                <div class="text-[11px] text-slate-400 truncate">Южный округ, промзона, выезды</div>
+                <div class="text-xs font-semibold truncate">Южный</div>
+                <div class="text-[10px] text-slate-400 truncate">Южный округ</div>
               </div>
             </div>
             <span class="text-[10px] font-mono text-slate-500 shrink-0">#юг</span>
           </button>
 
-          <button type="button" data-channel="KHV-RAIL" class="channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold text-xs shrink-0">Ж</div>
+          <button type="button" data-channel="KHV-RAIL" class="channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold text-xs shrink-0">Ж</div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold truncate">Железнодорожный • Узел</div>
-                <div class="text-[11px] text-slate-400 truncate">Вокзал, транспортный узел</div>
+                <div class="text-xs font-semibold truncate">Железнодорожный</div>
+                <div class="text-[10px] text-slate-400 truncate">Транспортный узел</div>
               </div>
             </div>
             <span class="text-[10px] font-mono text-slate-500 shrink-0">#жд</span>
           </button>
         </div>
 
-        <!-- Компактный блок профиля внизу боковой панели -->
-        <div class="p-3 border-t border-slate-800/90 bg-slate-950/60 space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div id="sidebar-profile-block" class="p-2.5 border-t border-slate-800/90 bg-slate-950/60 space-y-2">
+          <div class="grid grid-cols-2 gap-1.5">
             <div>
-              <label for="callsign-input" class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Ваше имя</label>
+              <label for="callsign-input" class="block text-[10px] text-slate-500 mb-0.5">Имя</label>
               <input
                 id="callsign-input"
                 type="text"
                 maxlength="32"
-                placeholder="Например: Алексей"
-                class="w-full bg-slate-900 border border-slate-700/90 focus:border-sky-500 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none transition"
+                placeholder="Имя"
+                class="w-full bg-slate-900 border border-slate-700/90 focus:border-sky-500 rounded-lg px-2 py-1 text-xs text-white outline-none transition"
               />
             </div>
             <div>
-              <label for="zone-select" class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Ваш район</label>
+              <label for="zone-select" class="block text-[10px] text-slate-500 mb-0.5">Район</label>
               <select
                 id="zone-select"
-                class="w-full bg-slate-900 border border-slate-700/90 focus:border-sky-500 rounded-xl px-2 py-1.5 text-xs text-white outline-none transition"
+                class="w-full bg-slate-900 border border-slate-700/90 focus:border-sky-500 rounded-lg px-1.5 py-1 text-xs text-white outline-none transition"
               >
                 <option value="KHV-CENTER">Центр</option>
-                <option value="KHV-AMUR">Амур / Набережная</option>
+                <option value="KHV-AMUR">Амур</option>
                 <option value="KHV-NORTH">Северный</option>
                 <option value="KHV-SOUTH">Южный</option>
                 <option value="KHV-RAIL">ЖД узел</option>
@@ -491,139 +548,160 @@
           <button
             id="save-profile-btn"
             type="button"
-            class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-xs font-semibold text-white transition cursor-pointer"
+            class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-xs font-semibold text-white transition cursor-pointer"
           >
             Сохранить профиль
           </button>
         </div>
       </aside>
 
-      <!-- ПРАВАЯ КОЛОНКА: Основное окно диалога / канала в стиле Telegram и WhatsApp -->
-      <main id="chat-main-panel" class="lg:col-span-8 xl:col-span-8 flex flex-col min-h-[76vh] lg:min-h-0 bg-slate-950/50">
-        <!-- Верхняя шапка открытого чата -->
-        <div class="px-3.5 sm:px-5 py-3 border-b border-slate-800/90 bg-slate-900/95 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center font-bold text-sm shrink-0">
-              KHV
+      <!-- Правая колонка диалога -->
+      <main id="chat-main-panel" class="lg:col-span-8 flex flex-col min-h-screen lg:min-h-0 bg-slate-950/50">
+        <!-- Компактная шапка диалога с кнопкой выдвижного меню на мобильном -->
+        <div class="px-3 sm:px-4 py-2.5 border-b border-slate-800/90 bg-slate-900/95 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button
+              id="open-mobile-nav-btn"
+              type="button"
+              class="lg:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer shrink-0"
+            >
+              Меню
+            </button>
+            <div class="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center font-bold text-xs shrink-0">
+              MM
             </div>
             <div class="min-w-0">
-              <h2 id="feed-title" class="text-sm sm:text-base font-bold text-white truncate">Все ленты города</h2>
-              <p class="text-[11px] text-slate-400 truncate">
-                Мгновенная синхронизация • Ответы и реакции • Офлайн-очередь
+              <h2 id="feed-title" class="text-xs sm:text-sm font-bold text-white truncate">Все ленты • METRO MESENGER</h2>
+              <p class="text-[10px] text-slate-400 truncate">
+                Прямые соединения • Ответы и реакции • Очередь
               </p>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="flex items-center gap-1 flex-wrap justify-end">
             <button
               id="quick-invite-btn"
               type="button"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/35 transition cursor-pointer"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/35 transition cursor-pointer"
             >
-              QR-код
+              QR
+            </button>
+            <button
+              id="mobile-connect-trigger-btn"
+              type="button"
+              class="lg:hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/35 transition cursor-pointer"
+            >
+              Люди
+            </button>
+            <button
+              id="mobile-audit-trigger-btn"
+              type="button"
+              class="lg:hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            >
+              Аудит
             </button>
             <button
               id="quick-geo-btn"
               type="button"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/35 transition cursor-pointer"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/35 transition cursor-pointer"
             >
-              Геометка
+              Гео
             </button>
             <button
               id="quick-ping-btn"
               type="button"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/35 transition cursor-pointer"
+              class="hidden sm:inline-flex px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/35 transition cursor-pointer"
             >
               Пинг
             </button>
             <button
               id="flush-outbox-btn"
               type="button"
-              class="px-2.5 py-1.5 rounded-xl text-xs bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/30 transition cursor-pointer"
+              class="hidden sm:inline-flex px-2 py-1 rounded-lg text-[11px] bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/30 transition cursor-pointer"
             >
               Очередь
             </button>
             <select
               id="ttl-select"
-              aria-label="Режим публикации"
-              class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-slate-300 outline-none"
+              aria-label="Охват"
+              class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-slate-300 outline-none"
             >
-              <option value="3">Локально</option>
+              <option value="3">Рядом</option>
               <option value="6" selected>Район</option>
-              <option value="9">Весь город</option>
+              <option value="9">Город</option>
             </select>
             <button
               id="clear-history-btn"
               type="button"
-              class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+              class="px-2 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
             >
               Очистить
             </button>
           </div>
         </div>
 
-        <!-- Быстрые статусные кнопки над лентой сообщений -->
-        <div class="px-3.5 sm:px-5 py-2 border-b border-slate-800/70 bg-slate-900/60 grid grid-cols-3 gap-2">
+        <!-- Компактная строка быстрых статусов -->
+        <div class="px-3 sm:px-4 py-1.5 border-b border-slate-800/70 bg-slate-900/60 grid grid-cols-3 gap-1.5">
           <button
             id="sos-btn"
             type="button"
-            class="py-2 px-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition flex items-center justify-center gap-1 cursor-pointer"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition cursor-pointer"
           >
-            <span>Срочно + Гео</span>
+            Срочно + Гео
           </button>
           <button
             id="safe-btn"
             type="button"
-            class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/35 transition flex items-center justify-center gap-1 cursor-pointer"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/35 transition cursor-pointer"
           >
-            <span>Я на месте</span>
+            Я на месте
           </button>
           <button
             id="beacon-btn"
             type="button"
-            class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/35 transition flex items-center justify-center gap-1 cursor-pointer"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/35 transition cursor-pointer"
           >
-            <span>В сети</span>
+            В сети
           </button>
         </div>
 
-        <!-- Лента сообщений с паттерном мессенджера -->
+        <!-- Лента сообщений -->
         <div
           id="messages-feed"
-          class="messenger-bg flex-1 p-3.5 sm:p-5 overflow-y-auto space-y-2.5 min-h-[320px]"
+          class="messenger-bg flex-1 p-3 sm:p-4 overflow-y-auto space-y-2 min-h-[280px]"
         >
           <div id="empty-feed-state" class="h-full flex flex-col items-center justify-center text-center px-4">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-5 py-4 max-w-sm shadow-lg">
-              <p class="text-sm font-semibold text-white">Сообщений пока нет</p>
-              <p class="text-xs text-slate-400 mt-1">
-                Выберите канал слева или напишите первое сообщение в чат Хабаровска.
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3.5 max-w-xs shadow-lg">
+              <p class="text-xs sm:text-sm font-semibold text-white">Сообщений пока нет</p>
+              <p class="text-[11px] text-slate-400 mt-1">
+                Напишите сообщение или откройте QR-подключение.
               </p>
             </div>
           </div>
         </div>
 
-        <!-- Контекстная строка ответа на сообщение -->
-        <div id="reply-banner" class="hidden items-center justify-between gap-2 bg-slate-900 border-t border-sky-500/30 px-4 py-2 text-xs">
-          <div class="truncate text-sky-200 border-l-2 border-sky-400 pl-2.5">
-            Ответ для <span id="reply-author" class="font-semibold"></span>: <span id="reply-preview" class="text-sky-300/80"></span>
+        <!-- Строка ответа -->
+        <div id="reply-banner" class="hidden items-center justify-between gap-2 bg-slate-900 border-t border-sky-500/30 px-3.5 py-1.5 text-xs">
+          <div class="truncate text-sky-200 border-l-2 border-sky-400 pl-2">
+            Ответ <span id="reply-author" class="font-semibold"></span>: <span id="reply-preview" class="text-sky-300/80"></span>
           </div>
           <button id="cancel-reply-btn" type="button" class="text-slate-400 hover:text-white font-semibold cursor-pointer shrink-0">
             Отмена
           </button>
         </div>
 
-        <!-- Нижняя строка ввода сообщения в стиле Telegram / WhatsApp -->
-        <form id="message-form" class="p-3 sm:px-5 sm:py-3.5 bg-slate-900/95 border-t border-slate-800/90 flex items-center gap-2.5">
+        <!-- Поле ввода -->
+        <form id="message-form" class="p-2.5 sm:px-4 sm:py-3 bg-slate-900/95 border-t border-slate-800/90 flex items-center gap-2">
           <input
             id="message-input"
             type="text"
             maxlength="400"
             placeholder="Написать сообщение..."
-            class="flex-1 bg-slate-950 border border-slate-700/90 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-full px-4 py-2.5 text-sm text-white outline-none transition"
+            class="flex-1 bg-slate-950 border border-slate-700/90 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-full px-3.5 py-2 text-xs sm:text-sm text-white outline-none transition"
           />
           <button
             type="submit"
-            class="px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-sm font-semibold text-white shadow-glow transition cursor-pointer shrink-0"
+            class="px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-xs sm:text-sm font-semibold text-white shadow-glow transition cursor-pointer shrink-0"
           >
             Отправить
           </button>
@@ -632,35 +710,22 @@
     </div>
   </div>
 
-  <!-- Библиотеки для QR-кода и сканирования камерой (с локальным fallback-генератором QR) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
   <script>
-    /**
-     * =========================================================================
-     * ХАБАРОВСК СВЯЗЬ — МОНТАЖНЫЙ ИНТЕРНЕТ-МЕССЕНДЖЕР (БЕЗ СИМУЛЯЦИИ)
-     * Реализует:
-     * 1. Реальную интернет-синхронизацию между вкладками/устройствами через
-     *    BroadcastChannel + общий интернет-ретранслятор/SSE или WebRTC DataChannel.
-     * 2. Полноценный функционал мессенджера: каналы районов Хабаровска, фильтрация,
-     *    поиск по истории, ответы на сообщения (reply), реакции (👍, ❤️, 🔥, 🚨)
-     *    и счётчик присутствующих участников.
-     * 3. Надёжный локальный кэш IndexedDB + очередь outbox при просадках связи.
-     * =========================================================================
-     */
     (function () {
       'use strict';
 
       const CONFIG = {
-        dbName: 'khv_messenger_internet_db',
-        dbVersion: 3,
+        dbName: 'metro_messenger_db_v1',
+        dbVersion: 1,
         storeMessages: 'messages',
         storeSeen: 'seen_ids',
         storeOutbox: 'outbox',
-        channelLabel: 'khv-mesh-channel',
-        broadcastName: 'khv_messenger_internet_bus_v1',
-        publicRelayEndpoint: 'https://ntfy.sh/khv-messenger-public-v1',
+        channelLabel: 'metro-messenger-dc',
+        broadcastName: 'metro_messenger_bus_v1',
+        publicRelayEndpoint: 'https://ntfy.sh/metro-messenger-public-v1',
         heartbeatIntervalMs: 8000,
         peerTimeoutMs: 25000,
         retryIntervalMs: 7000,
@@ -677,25 +742,25 @@
         'ALL': 'Все ленты',
         'KHV-CENTER': '#центр',
         'KHV-AMUR': '#амур',
-        'KHV-NORTH': '#северный',
-        'KHV-SOUTH': '#южный',
+        'KHV-NORTH': '#север',
+        'KHV-SOUTH': '#юг',
         'KHV-RAIL': '#жд'
       };
 
       const state = {
         nodeId: '',
-        callsign: 'Участник-KHV',
+        callsign: 'Участник-MM',
         zone: 'KHV-CENTER',
         activeFilter: 'ALL',
         searchQuery: '',
-        replyTo: null, // { id, senderCallsign, body }
+        replyTo: null,
         handshakeMode: 'offer',
         currentPc: null,
         pendingRemoteOffer: null,
-        peers: new Map(), // peerId -> { id, callsign, zone, transport, pc, dc, lastSeen, heartbeatTimer }
-        messagesById: new Map(), // msgId -> msg
+        peers: new Map(),
+        messagesById: new Map(),
         seenIds: new Set(),
-        outbox: new Map(), // msgId -> { msg, attempts, nextRetryAt }
+        outbox: new Map(),
         lastSentMessage: null,
         totalMessages: 0,
         cameraStream: null,
@@ -713,18 +778,27 @@
       const els = {
         toastContainer: document.getElementById('toast-container'),
         qrFullscreenModal: document.getElementById('qr-fullscreen-modal'),
-        qrModalBadge: document.getElementById('qr-modal-badge'),
         qrModalTitle: document.getElementById('qr-modal-title'),
         qrModalCanvasWrap: document.getElementById('qr-modal-canvas-wrap'),
         qrModalSubtitle: document.getElementById('qr-modal-subtitle'),
         closeQrModalBtn: document.getElementById('close-qr-modal-btn'),
         qrModalCopyBtn: document.getElementById('qr-modal-copy-btn'),
         qrModalShareBtn: document.getElementById('qr-modal-share-btn'),
+        mobileNavDrawer: document.getElementById('mobile-nav-drawer'),
+        mobileDrawerSlot: document.getElementById('mobile-drawer-slot'),
+        openMobileNavBtn: document.getElementById('open-mobile-nav-btn'),
+        closeMobileNavBtn: document.getElementById('close-mobile-nav-btn'),
+        leftSidebarPanel: document.getElementById('left-sidebar-panel'),
+        sidebarHeaderBlock: document.getElementById('sidebar-header-block'),
+        channelTabs: document.getElementById('channel-tabs'),
+        sidebarProfileBlock: document.getElementById('sidebar-profile-block'),
         connectDrawerModal: document.getElementById('connect-drawer-modal'),
         openConnectBtn: document.getElementById('open-connect-btn'),
+        mobileConnectTriggerBtn: document.getElementById('mobile-connect-trigger-btn'),
         closeConnectModalBtn: document.getElementById('close-connect-modal-btn'),
         auditDrawerModal: document.getElementById('audit-drawer-modal'),
         openAuditBtn: document.getElementById('open-audit-btn'),
+        mobileAuditTriggerBtn: document.getElementById('mobile-audit-trigger-btn'),
         closeAuditModalBtn: document.getElementById('close-audit-modal-btn'),
         auditScoreBadge: document.getElementById('audit-score-badge'),
         quickInviteBtn: document.getElementById('quick-invite-btn'),
@@ -746,7 +820,6 @@
         callsignInput: document.getElementById('callsign-input'),
         zoneSelect: document.getElementById('zone-select'),
         saveProfileBtn: document.getElementById('save-profile-btn'),
-        channelTabs: document.getElementById('channel-tabs'),
         searchInput: document.getElementById('search-input'),
         feedTitle: document.getElementById('feed-title'),
         resetSignalingBtn: document.getElementById('reset-signaling-btn'),
@@ -785,7 +858,33 @@
         simBridgeBurstBtn: document.getElementById('sim-bridge-burst-btn')
       };
 
-      // --- Уведомления ---
+      // --- Выдвижное меню для мобильных экранов ---
+      function openMobileNavDrawer() {
+        if (window.innerWidth >= 1024) return;
+        els.mobileDrawerSlot.appendChild(els.sidebarHeaderBlock);
+        els.mobileDrawerSlot.appendChild(els.channelTabs);
+        els.mobileDrawerSlot.appendChild(els.sidebarProfileBlock);
+        els.mobileNavDrawer.classList.remove('hidden');
+        els.mobileNavDrawer.classList.add('flex');
+      }
+
+      function closeMobileNavDrawer() {
+        els.mobileNavDrawer.classList.add('hidden');
+        els.mobileNavDrawer.classList.remove('flex');
+        if (els.mobileDrawerSlot.contains(els.sidebarHeaderBlock)) {
+          els.leftSidebarPanel.appendChild(els.sidebarHeaderBlock);
+          els.leftSidebarPanel.appendChild(els.channelTabs);
+          els.leftSidebarPanel.appendChild(els.sidebarProfileBlock);
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024 && !els.mobileNavDrawer.classList.contains('hidden')) {
+          closeMobileNavDrawer();
+        }
+      });
+
+      // --- Уведомления и утилиты ---
       function showToast(message, type = 'info') {
         const palette = {
           info: 'bg-slate-900 border-sky-500/50 text-sky-200',
@@ -794,18 +893,17 @@
           error: 'bg-slate-900 border-rose-500/50 text-rose-200'
         };
         const el = document.createElement('div');
-        el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl transition-all duration-200 ${palette[type] || palette.info}`;
+        el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-2xl transition-all duration-200 animate-msg-pop ${palette[type] || palette.info}`;
         el.textContent = message;
         els.toastContainer.appendChild(el);
 
         setTimeout(() => {
           el.classList.add('opacity-0', 'translate-y-1');
-          setTimeout(() => el.remove(), 220);
-        }, 3400);
+          setTimeout(() => el.remove(), 200);
+        }, 3200);
       }
 
-      // --- Вспомогательные функции ---
-      function generateId(prefix = 'khv') {
+      function generateId(prefix = 'mm') {
         const rand = crypto.getRandomValues(new Uint32Array(2));
         return `${prefix}_${rand[0].toString(36)}${rand[1].toString(36).slice(0, 5)}`;
       }
@@ -830,9 +928,38 @@
           .replace(/'/g, '&#039;');
       }
 
+      function copyTextSafe(text, successMsg = 'Скопировано') {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg, 'success'),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (_) {
+          showToast('Скопируйте код вручную', 'info');
+        } finally {
+          helper.remove();
+        }
+      }
+
       function encodeSignalPayload(obj) {
-        const jsonStr = JSON.stringify(obj);
-        const bytes = new TextEncoder().encode(jsonStr);
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
         let binary = '';
         for (let i = 0; i < bytes.length; i++) {
           binary += String.fromCharCode(bytes[i]);
@@ -874,7 +1001,7 @@
         return parsed;
       }
 
-      // --- Локальный детерминированный матричный генератор QR-кода (резервный при сбое CDN) ---
+      // --- Резервный матричный генератор QR ---
       function buildFallbackQrMatrix(text) {
         const size = 29;
         const grid = Array.from({ length: size }, () => Array(size).fill(false));
@@ -931,7 +1058,7 @@
         return grid;
       }
 
-      function drawFallbackQrToCanvas(canvas, text, pxSize = 224) {
+      function drawFallbackQrToCanvas(canvas, text, pxSize = 220) {
         const matrix = buildFallbackQrMatrix(text);
         const n = matrix.length;
         const pad = 12;
@@ -956,7 +1083,7 @@
         }
       }
 
-      // --- База данных IndexedDB ---
+      // --- IndexedDB ---
       function openDatabase() {
         return new Promise((resolve, reject) => {
           try {
@@ -1058,8 +1185,7 @@
                   });
                 }
               });
-              const sorted = (msgReq.result || []).sort((a, b) => a.ts - b.ts);
-              resolve(sorted);
+              resolve((msgReq.result || []).sort((a, b) => a.ts - b.ts));
             };
             tx.onerror = () => resolve([]);
           } catch (_) {
@@ -1096,14 +1222,14 @@
 
       // --- Профиль и каналы ---
       function initProfile() {
-        const savedId = localStorage.getItem('khv_mesh_full_node_id');
-        state.nodeId = savedId || generateId('user');
-        localStorage.setItem('khv_mesh_full_node_id', state.nodeId);
+        const savedId = localStorage.getItem('metro_mm_node_id');
+        state.nodeId = savedId || generateId('mm');
+        localStorage.setItem('metro_mm_node_id', state.nodeId);
 
-        const savedCallsign = localStorage.getItem('khv_mesh_full_callsign');
+        const savedCallsign = localStorage.getItem('metro_mm_callsign');
         if (savedCallsign) state.callsign = savedCallsign;
 
-        const savedZone = localStorage.getItem('khv_mesh_full_zone');
+        const savedZone = localStorage.getItem('metro_mm_zone');
         if (savedZone && ZONE_NAMES[savedZone]) state.zone = savedZone;
 
         els.nodeIdBadge.textContent = `ID: ${state.nodeId.slice(-6)}`;
@@ -1117,11 +1243,11 @@
         state.zone = els.zoneSelect.value || 'KHV-CENTER';
         els.callsignInput.value = state.callsign;
 
-        localStorage.setItem('khv_mesh_full_callsign', state.callsign);
-        localStorage.setItem('khv_mesh_full_zone', state.zone);
+        localStorage.setItem('metro_mm_callsign', state.callsign);
+        localStorage.setItem('metro_mm_zone', state.zone);
 
         announcePresenceToInternet();
-        showToast(`Профиль обновлён: ${state.callsign}`, 'success');
+        showToast(`Профиль сохранён: ${state.callsign}`, 'success');
       }
 
       function setActiveChannelFilter(channelCode) {
@@ -1129,12 +1255,16 @@
         els.channelTabs.querySelectorAll('.channel-tab').forEach((btn) => {
           const isSelected = btn.getAttribute('data-channel') === state.activeFilter;
           btn.className = isSelected
-            ? 'channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 bg-sky-600/20 border border-sky-500/40 text-white transition cursor-pointer'
-            : 'channel-tab w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer';
+            ? 'channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 bg-sky-600/20 border border-sky-500/40 text-white transition cursor-pointer'
+            : 'channel-tab w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 hover:bg-slate-800/70 border border-transparent text-slate-200 transition cursor-pointer';
         });
         const label = ZONE_NAMES[state.activeFilter] || 'Все ленты';
-        els.feedTitle.textContent = state.activeFilter === 'ALL' ? 'Все ленты города' : `Канал ${label} • Хабаровск`;
+        els.feedTitle.textContent =
+          state.activeFilter === 'ALL'
+            ? 'Все ленты • METRO MESENGER'
+            : `${label} • METRO MESENGER`;
         renderFeed();
+        closeMobileNavDrawer();
       }
 
       function openModal(modalEl) {
@@ -1169,12 +1299,13 @@
         els.replyBanner.classList.remove('flex');
       }
 
-      // --- Метрики и список участников / пиров ---
+      // --- Участники и прямые соединения ---
       function pruneStalePresence() {
         const now = Date.now();
         let changed = false;
         state.peers.forEach((peer, peerId) => {
-          if (peer.transport === 'internet' && now - peer.lastSeen > CONFIG.peerTimeoutMs) {
+          const hasOpenRtc = peer.dc && peer.dc.readyState === 'open';
+          if (!hasOpenRtc && now - peer.lastSeen > CONFIG.peerTimeoutMs) {
             state.peers.delete(peerId);
             changed = true;
           }
@@ -1208,29 +1339,28 @@
         els.metricPeers.textContent = String(online);
         els.metricMsgs.textContent = String(state.totalMessages);
         els.metricRelays.textContent = '5';
-        els.outboxBadge.textContent = `В очереди: ${state.outbox.size}`;
-        els.peerCountLabel.textContent =
-          online === 1 ? '1 участник онлайн' : `${online} участников онлайн`;
+        els.outboxBadge.textContent = `Очередь: ${state.outbox.size}`;
+        els.peerCountLabel.textContent = online === 1 ? '1 онлайн' : `${online} онлайн`;
 
         const isOnline = navigator.onLine && state.internetConnected;
         if (isOnline) {
           els.netStatusBadge.className =
-            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
           els.netStatusBadge.innerHTML =
-            '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Интернет-связь активна';
-          els.hubStatusText.textContent = 'подключён к общему интернет-каналу';
+            '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Сеть активна';
+          els.hubStatusText.textContent = 'интернет-канал + локальная шина активны';
         } else if (navigator.onLine) {
           els.netStatusBadge.className =
-            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
           els.netStatusBadge.innerHTML =
-            '<span class="w-2 h-2 rounded-full bg-sky-400"></span>Локальный/резервный интернет-канал';
-          els.hubStatusText.textContent = 'локальный канал + фоновый ретранслятор';
+            '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Локальный/резерв';
+          els.hubStatusText.textContent = 'локальная шина + фоновая синхронизация';
         } else {
           els.netStatusBadge.className =
-            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
           els.netStatusBadge.innerHTML =
-            '<span class="w-2 h-2 rounded-full bg-amber-400"></span>Офлайн-режим • Очередь активна';
-          els.hubStatusText.textContent = 'нет доступа в интернет, сообщения копятся в очереди';
+            '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Офлайн • Очередь';
+          els.hubStatusText.textContent = 'офлайн-режим, сообщения сохраняются в очереди';
         }
       }
 
@@ -1238,8 +1368,8 @@
         updateMetrics();
         if (state.peers.size === 0) {
           els.peersList.innerHTML = `
-            <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-center">
-              Пока других участников в сети нет. Откройте вкладку рядом или подключите собеседника по QR-коду.
+            <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 text-center">
+              Других участников пока нет. Откройте вторую вкладку или подключите устройство по QR.
             </div>
           `;
           return;
@@ -1248,17 +1378,17 @@
         const rows = [];
         state.peers.forEach((peer, peerId) => {
           const isDirectRtc = peer.dc && peer.dc.readyState === 'open';
-          const badgeLabel = isDirectRtc ? 'Прямой P2P' : 'В сети';
+          const badgeLabel = isDirectRtc ? 'P2P' : 'Онлайн';
           rows.push(`
-            <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2">
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full ${isDirectRtc ? 'bg-sky-400' : 'bg-emerald-400'}"></span>
-                  <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(peer.callsign || peerId)}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${badgeLabel}</span>
+                  <span class="text-xs font-semibold text-white truncate">${escapeHtml(peer.callsign || peerId)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">${badgeLabel}</span>
                 </div>
-                <div class="text-[11px] text-slate-400 truncate mt-0.5">
-                  ${escapeHtml(ZONE_NAMES[peer.zone] || peer.zone || 'Хабаровск')} • активен недавно
+                <div class="text-[10px] text-slate-400 truncate">
+                  ${escapeHtml(ZONE_NAMES[peer.zone] || peer.zone || '')}
                 </div>
               </div>
               ${
@@ -1266,7 +1396,7 @@
                   ? `<button
                       type="button"
                       data-disconnect-peer="${escapeHtml(peerId)}"
-                      class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 transition cursor-pointer shrink-0"
+                      class="px-2 py-1 rounded-lg text-[10px] bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 transition cursor-pointer shrink-0"
                     >
                       Закрыть P2P
                     </button>`
@@ -1278,9 +1408,7 @@
 
         els.peersList.innerHTML = rows.join('');
         els.peersList.querySelectorAll('[data-disconnect-peer]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            disconnectPeer(btn.getAttribute('data-disconnect-peer'));
-          });
+          btn.addEventListener('click', () => disconnectPeer(btn.getAttribute('data-disconnect-peer')));
         });
       }
 
@@ -1298,7 +1426,7 @@
         renderPeersList();
       }
 
-      // --- Реальный интернет-транспорт (BroadcastChannel + HTTP/SSE Pub-Sub) ---
+      // --- Единая шина доставки (WebRTC + BroadcastChannel + HTTP/SSE) ---
       function publishInternetEnvelope(envelope) {
         const serialized = JSON.stringify(envelope);
 
@@ -1324,6 +1452,21 @@
         }
       }
 
+      function broadcastEnvelopeEverywhere(envelopeObj) {
+        let rtcSent = 0;
+        const raw = JSON.stringify(envelopeObj);
+        state.peers.forEach((peer) => {
+          if (peer.dc && peer.dc.readyState === 'open') {
+            try {
+              peer.dc.send(raw);
+              rtcSent++;
+            } catch (_) {}
+          }
+        });
+        publishInternetEnvelope(envelopeObj);
+        return rtcSent;
+      }
+
       function announcePresenceToInternet() {
         publishInternetEnvelope({
           kind: 'PRESENCE',
@@ -1346,8 +1489,7 @@
 
         if (navigator.onLine && typeof EventSource !== 'undefined') {
           try {
-            const sseUrl = `${CONFIG.publicRelayEndpoint}/sse`;
-            const es = new EventSource(sseUrl);
+            const es = new EventSource(`${CONFIG.publicRelayEndpoint}/sse`);
             state.sseSource = es;
 
             es.onopen = () => {
@@ -1379,13 +1521,19 @@
         if (!envelope || typeof envelope !== 'object') return;
         if (!envelope.senderId || envelope.senderId === state.nodeId) return;
 
+        if (envelope.kind === 'LEAVE') {
+          if (state.peers.has(envelope.senderId)) {
+            const p = state.peers.get(envelope.senderId);
+            if (!(p.dc && p.dc.readyState === 'open')) {
+              state.peers.delete(envelope.senderId);
+              renderPeersList();
+            }
+          }
+          return;
+        }
+
         if (envelope.kind === 'PRESENCE') {
-          registerPresencePeer(
-            envelope.senderId,
-            envelope.callsign,
-            envelope.zone,
-            'internet'
-          );
+          registerPresencePeer(envelope.senderId, envelope.callsign, envelope.zone, 'internet');
           return;
         }
 
@@ -1427,22 +1575,17 @@
             canvas,
             text,
             {
-              width: 224,
+              width: 212,
               margin: 2,
               errorCorrectionLevel: 'L',
-              color: {
-                dark: '#0f172a',
-                light: '#ffffff'
-              }
+              color: { dark: '#0f172a', light: '#ffffff' }
             },
             (err) => {
-              if (err) {
-                drawFallbackQrToCanvas(canvas, text, 224);
-              }
+              if (err) drawFallbackQrToCanvas(canvas, text, 212);
             }
           );
         } else {
-          drawFallbackQrToCanvas(canvas, text, 224);
+          drawFallbackQrToCanvas(canvas, text, 212);
         }
       }
 
@@ -1463,7 +1606,7 @@
         els.outgoingSignalText.value = encoded;
         renderQrCode(encoded, `Визитка: ${state.callsign} • ${ZONE_NAMES[state.zone] || state.zone}`);
         announcePresenceToInternet();
-        showToast('QR-визитка создана. Можно открыть на весь экран или поделиться.', 'success');
+        showToast('QR-визитка создана', 'success');
       }
 
       function openQrFullscreenModal() {
@@ -1483,50 +1626,36 @@
             modalCanvas,
             activeCode,
             {
-              width: 268,
+              width: 260,
               margin: 2,
               errorCorrectionLevel: 'L',
               color: { dark: '#0f172a', light: '#ffffff' }
             },
             (err) => {
-              if (err) drawFallbackQrToCanvas(modalCanvas, activeCode, 268);
+              if (err) drawFallbackQrToCanvas(modalCanvas, activeCode, 260);
             }
           );
         } else {
-          drawFallbackQrToCanvas(modalCanvas, activeCode, 268);
+          drawFallbackQrToCanvas(modalCanvas, activeCode, 260);
         }
 
         els.qrModalTitle.textContent = state.lastQrCaption || `QR от «${state.callsign}»`;
-        els.qrModalSubtitle.textContent = `Район: ${ZONE_NAMES[state.zone] || state.zone} • Длина кода: ${activeCode.length} симв.`;
-        els.qrFullscreenModal.classList.remove('hidden');
-        els.qrFullscreenModal.classList.add('flex');
-      }
-
-      function closeQrFullscreenModal() {
-        els.qrFullscreenModal.classList.add('hidden');
-        els.qrFullscreenModal.classList.remove('flex');
+        els.qrModalSubtitle.textContent = `Район: ${ZONE_NAMES[state.zone] || state.zone} • Символов: ${activeCode.length}`;
+        openModal(els.qrFullscreenModal);
       }
 
       function shareCurrentInvite() {
-        const code = state.lastQrText || (els.outgoingSignalText.value || '').trim() || `KHV-NODE:${state.nodeId}`;
-        const shareText = `Хабаровск Связь — ${state.callsign} (${ZONE_NAMES[state.zone] || state.zone})\nКод: ${code}`;
+        const code = state.lastQrText || (els.outgoingSignalText.value || '').trim() || `KHV_CONTACT:${state.nodeId}`;
+        const shareText = `METRO MESENGER — ${state.callsign} (${ZONE_NAMES[state.zone] || state.zone})\nКод: ${code}`;
 
         if (navigator.share) {
           navigator.share({
-            title: 'Хабаровск Связь — Приглашение',
+            title: 'METRO MESENGER',
             text: shareText
           }).catch(() => {});
           return;
         }
-
-        els.outgoingSignalText.value = code;
-        els.outgoingSignalText.select();
-        try {
-          document.execCommand('copy');
-          showToast('Приглашение и код скопированы в буфер обмена', 'success');
-        } catch (_) {
-          showToast('Код готов в поле «Ваш исходящий код»', 'info');
-        }
+        copyTextSafe(shareText, 'Приглашение скопировано');
       }
 
       function setHandshakeMode(mode) {
@@ -1534,12 +1663,20 @@
         if (mode === 'offer') {
           els.generateQrBtn.textContent = 'Показать мой QR-код';
           els.simpleGuideText.textContent =
-            'Покажите QR-код другому телефону. Когда он отсканирует его и покажет ответный QR — отсканируйте его в ответ.';
+            'Покажите QR-код другому устройству. Когда получите ответный QR — отсканируйте его в ответ.';
         } else {
           els.generateQrBtn.textContent = 'Показать ответный QR-код';
           els.simpleGuideText.textContent =
-            'Код другого телефона получен! Нажмите «Показать ответный QR-код», чтобы он просканировал ваш экран.';
+            'Код другого устройства принят. Нажмите «Показать ответный QR-код».';
         }
+      }
+
+      function isPeerConnectedPc(pc) {
+        let found = false;
+        state.peers.forEach((p) => {
+          if (p.pc === pc) found = true;
+        });
+        return found;
       }
 
       function resetSignalingState() {
@@ -1554,16 +1691,11 @@
         els.incomingSignalText.value = '';
         els.qrCanvasContainer.innerHTML = '';
         els.qrPlaceholder.classList.remove('hidden');
+        els.qrCaption.classList.add('hidden');
+        state.lastQrText = '';
+        state.lastQrCaption = '';
         setHandshakeMode('offer');
         showToast('Рукопожатие сброшено', 'info');
-      }
-
-      function isPeerConnectedPc(pc) {
-        let found = false;
-        state.peers.forEach((p) => {
-          if (p.pc === pc) found = true;
-        });
-        return found;
       }
 
       function waitForIceGathering(pc, timeoutMs = 3500) {
@@ -1596,7 +1728,7 @@
           const callsign =
             (helloMeta && helloMeta.callsign) ||
             (remoteMeta && remoteMeta.callsign) ||
-            `Сосед-${peerId.slice(-4)}`;
+            `Участник-${peerId.slice(-4)}`;
           const zone = (helloMeta && helloMeta.zone) || (remoteMeta && remoteMeta.zone) || 'KHV-CENTER';
 
           const existing = state.peers.get(peerId);
@@ -1622,9 +1754,7 @@
 
           registerPresencePeer(peerId, callsign, zone, 'webrtc', pc, dc);
           const registered = state.peers.get(peerId);
-          if (registered) {
-            registered.heartbeatTimer = heartbeatTimer;
-          }
+          if (registered) registered.heartbeatTimer = heartbeatTimer;
 
           flushOutbox();
         };
@@ -1642,7 +1772,7 @@
               })
             );
           } catch (_) {}
-          showToast(`Прямой P2P-канал открыт: ${(remoteMeta && remoteMeta.callsign) || 'Устройство рядом'}`, 'success');
+          showToast(`Прямой P2P-канал открыт`, 'success');
           setHandshakeMode('offer');
         };
 
@@ -1697,7 +1827,7 @@
         };
 
         dc.onclose = () => {
-          state.peers.forEach((p, id) => {
+          state.peers.forEach((p) => {
             if (p.dc === dc) {
               if (p.heartbeatTimer) clearInterval(p.heartbeatTimer);
               p.dc = null;
@@ -1710,6 +1840,12 @@
       }
 
       function createPeerConnection(isInitiator, remoteMeta = null) {
+        if (state.currentPc && !isPeerConnectedPc(state.currentPc)) {
+          try {
+            state.currentPc.close();
+          } catch (_) {}
+        }
+
         const pc = new RTCPeerConnection(CONFIG.rtcConfig);
         state.currentPc = pc;
 
@@ -1760,11 +1896,11 @@
             });
 
             els.outgoingSignalText.value = encoded;
-            renderQrCode(encoded);
-            showToast('QR-код готов. Пусть собеседник отсканирует его.', 'info');
+            renderQrCode(encoded, `Прямой QR • ${state.callsign}`);
+            showToast('QR-код готов к сканированию', 'info');
           } else {
             if (!state.pendingRemoteOffer || !state.pendingRemoteOffer.sdp) {
-              showToast('Сначала просканируйте QR-код соседа', 'warn');
+              showToast('Сначала примите код другого устройства', 'warn');
               return;
             }
 
@@ -1793,11 +1929,11 @@
             });
 
             els.outgoingSignalText.value = encoded;
-            renderQrCode(encoded);
-            showToast('Ответный QR готов. Пусть первый телефон отсканирует его.', 'success');
+            renderQrCode(encoded, `Ответный QR • ${state.callsign}`);
+            showToast('Ответный QR готов', 'success');
           }
         } catch (err) {
-          showToast(`Ошибка создания QR: ${err.message || err}`, 'error');
+          showToast(`Ошибка QR: ${err.message || err}`, 'error');
         } finally {
           els.generateQrBtn.disabled = false;
           setHandshakeMode(state.handshakeMode);
@@ -1811,7 +1947,7 @@
           if (parsed && parsed.__kind === 'contact' && parsed.contact) {
             const c = parsed.contact;
             if (c.nodeId === state.nodeId) {
-              showToast('Это ваша собственная QR-визитка', 'warn');
+              showToast('Это ваша визитка', 'warn');
               return;
             }
             registerPresencePeer(c.nodeId, c.callsign, c.zone, 'internet');
@@ -1822,7 +1958,7 @@
               4,
               c.zone || state.zone
             );
-            showToast(`Участник «${c.callsign || c.nodeId}» добавлен в сеть!`, 'success');
+            showToast(`Добавлен: ${c.callsign || c.nodeId}`, 'success');
             return;
           }
 
@@ -1836,7 +1972,7 @@
             setHandshakeMode('answer');
             els.incomingSignalText.value = '';
             showToast(
-              `Код от «${parsed.callsign || 'соседа'}» принят. Нажмите «Показать ответный QR-код».`,
+              `Код от «${parsed.callsign || 'соседа'}» получен. Нажмите «Показать ответный QR-код».`,
               'success'
             );
             return;
@@ -1854,20 +1990,20 @@
               })
             );
             els.incomingSignalText.value = '';
-            showToast(`Устанавливаем прямой P2P-канал с «${parsed.callsign || 'соседом'}»...`, 'success');
+            showToast(`Соединение с «${parsed.callsign || 'соседом'}» устанавливается...`, 'success');
             return;
           }
 
-          showToast('Неизвестный тип сигнала', 'warn');
+          showToast('Неизвестный формат сигнала', 'warn');
         } catch (err) {
-          showToast(`Не удалось применить код: ${err.message || err}`, 'error');
+          showToast(`Ошибка применения кода: ${err.message || err}`, 'error');
         }
       }
 
-      // --- Сканер QR с камеры ---
+      // --- Сканер QR ---
       async function startCameraScanner() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Камера недоступна в этом браузере. Используйте ручной код ниже.', 'warn');
+          showToast('Камера недоступна. Используйте ручной ввод кода.', 'warn');
           return;
         }
 
@@ -1906,7 +2042,7 @@
                       state.lastScannedPayload = code.data;
                       state.lastScannedAt = now;
                       els.incomingSignalText.value = code.data;
-                      els.cameraStatus.textContent = 'QR-код распознан! Применяем...';
+                      els.cameraStatus.textContent = 'QR распознан!';
                       stopCameraScanner();
                       applyIncomingSignal(code.data);
                       return;
@@ -1920,7 +2056,7 @@
 
           state.scanRafId = requestAnimationFrame(scanLoop);
         } catch (err) {
-          showToast(`Не удалось открыть камеру: ${err.message || err}`, 'error');
+          showToast(`Камера недоступна: ${err.message || err}`, 'error');
         }
       }
 
@@ -1937,11 +2073,9 @@
         els.cameraPanel.classList.add('hidden');
       }
 
-      // --- Отправка, реакции, ответы и очередь outbox ---
+      // --- Сообщения, ответы, реакции и очередь ---
       function createMeshMessage(body, type = 'CHAT', customTtl = null, targetZone = null) {
         const selectedTtl = Number(els.ttlSelect.value) || 6;
-        const ttl = customTtl !== null ? customTtl : selectedTtl;
-
         return {
           v: 2,
           id: generateId('msg'),
@@ -1950,7 +2084,7 @@
           senderCallsign: state.callsign,
           zone: targetZone || state.zone,
           ts: Date.now(),
-          ttl,
+          ttl: customTtl !== null ? customTtl : selectedTtl,
           hop: 0,
           replyTo: state.replyTo ? { ...state.replyTo } : null,
           reactions: {},
@@ -1958,31 +2092,13 @@
         };
       }
 
-      function sendToPeersAndInternet(msg, excludePeerId = null) {
-        let directDelivered = 0;
-        const rtcEnvelope = JSON.stringify({
-          kind: 'MESH_MSG',
-          senderId: state.nodeId,
-          msg
-        });
-
-        state.peers.forEach((peer, peerId) => {
-          if (excludePeerId && peerId === excludePeerId) return;
-          if (peer.dc && peer.dc.readyState === 'open') {
-            try {
-              peer.dc.send(rtcEnvelope);
-              directDelivered++;
-            } catch (_) {}
-          }
-        });
-
-        publishInternetEnvelope({
+      function sendToPeersAndInternet(msg) {
+        const rtcCount = broadcastEnvelopeEverywhere({
           kind: 'CHAT_MSG',
           senderId: state.nodeId,
           msg
         });
-
-        return directDelivered > 0 ? directDelivered : navigator.onLine ? 1 : 0;
+        return rtcCount > 0 ? rtcCount : navigator.onLine ? 1 : 0;
       }
 
       function sendAckToPeer(peerId, ackId) {
@@ -2014,7 +2130,7 @@
         let sentAny = 0;
         for (const entry of entries) {
           if (entry.nextRetryAt > now) continue;
-          const sentCount = sendToPeersAndInternet(entry.msg, null);
+          const sentCount = sendToPeersAndInternet(entry.msg);
           if (sentCount > 0) {
             sentAny++;
             entry.attempts += 1;
@@ -2028,7 +2144,7 @@
         }
 
         if (sentAny > 0) {
-          showToast(`Синхронизировано из очереди: ${sentAny}`, 'success');
+          showToast(`Отправлено из очереди: ${sentAny}`, 'success');
         }
       }
 
@@ -2039,9 +2155,7 @@
           sendAckToPeer(fromPeerId, incomingMsg.id);
         }
 
-        if (state.seenIds.has(incomingMsg.id)) {
-          return;
-        }
+        if (state.seenIds.has(incomingMsg.id)) return;
         state.seenIds.add(incomingMsg.id);
 
         if (incomingMsg.senderId === state.nodeId) {
@@ -2051,14 +2165,20 @@
 
         const normalizedMsg = {
           ...incomingMsg,
-          reactions: incomingMsg.reactions && typeof incomingMsg.reactions === 'object' ? incomingMsg.reactions : {}
+          reactions:
+            incomingMsg.reactions && typeof incomingMsg.reactions === 'object'
+              ? incomingMsg.reactions
+              : {}
         };
         state.messagesById.set(normalizedMsg.id, normalizedMsg);
         await saveMessageToDb(normalizedMsg);
         renderFeed();
 
         if (normalizedMsg.type === 'SOS') {
-          showToast(`Важное оповещение от «${normalizedMsg.senderCallsign || 'участника'}»: ${normalizedMsg.body}`, 'error');
+          showToast(
+            `Срочно от «${normalizedMsg.senderCallsign || 'участника'}»: ${normalizedMsg.body}`,
+            'error'
+          );
         }
       }
 
@@ -2068,12 +2188,12 @@
         if (!msg.reactions || typeof msg.reactions !== 'object') {
           msg.reactions = {};
         }
-        const list = Array.isArray(msg.reactions[emoji]) ? msg.reactions[emoji] : [];
-        if (!list.includes(actorId)) {
+        const list = Array.isArray(msg.reactions[emoji]) ? [...msg.reactions[emoji]] : [];
+        const existingIdx = list.indexOf(actorId);
+        if (existingIdx === -1) {
           list.push(actorId);
         } else if (actorId === state.nodeId) {
-          const idx = list.indexOf(actorId);
-          list.splice(idx, 1);
+          list.splice(existingIdx, 1);
         }
         msg.reactions[emoji] = list;
         state.messagesById.set(msgId, msg);
@@ -2081,20 +2201,12 @@
         renderFeed();
 
         if (broadcast) {
-          const payload = {
+          broadcastEnvelopeEverywhere({
             kind: 'REACTION',
             senderId: state.nodeId,
             msgId,
             emoji,
             ts: Date.now()
-          };
-          publishInternetEnvelope(payload);
-          state.peers.forEach((peer) => {
-            if (peer.dc && peer.dc.readyState === 'open') {
-              try {
-                peer.dc.send(JSON.stringify(payload));
-              } catch (_) {}
-            }
           });
         }
       }
@@ -2127,17 +2239,10 @@
 
         els.emptyFeedState.classList.add('hidden');
 
-        const styles = {
-          SOS: 'bg-rose-950/60 border-rose-500/50 text-rose-100',
-          SAFE: 'bg-emerald-950/45 border-emerald-500/40 text-emerald-100',
-          BEACON: 'bg-amber-950/40 border-amber-500/40 text-amber-100',
-          CHAT: 'bg-slate-900 border-slate-800 text-slate-100'
-        };
-
         const badges = {
-          SOS: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">СРОЧНО</span>',
-          SAFE: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">НА МЕСТЕ</span>',
-          BEACON: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white">ОНЛАЙН</span>',
+          SOS: '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-600 text-white">СРОЧНО</span>',
+          SAFE: '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600 text-white">НА МЕСТЕ</span>',
+          BEACON: '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-600 text-white">ОНЛАЙН</span>',
           CHAT: ''
         };
 
@@ -2146,7 +2251,7 @@
         filtered.forEach((msg) => {
           const isOwn = msg.senderId === state.nodeId;
           const row = document.createElement('div');
-          row.className = `flex ${isOwn ? 'justify-end' : 'justify-start'}`;
+          row.className = `flex ${isOwn ? 'justify-end' : 'justify-start'} animate-msg-pop`;
 
           const bubbleTone =
             msg.type === 'SOS'
@@ -2156,7 +2261,7 @@
               : 'bubble-in text-slate-100';
 
           const replyHtml = msg.replyTo
-            ? `<div class="bg-slate-950/65 border-l-2 border-sky-400 rounded px-2.5 py-1 text-[11px] text-slate-300 truncate">
+            ? `<div class="bg-slate-950/65 border-l-2 border-sky-400 rounded px-2 py-1 text-[10px] text-slate-300 truncate">
                 Ответ <span class="font-semibold text-sky-300">${escapeHtml(msg.replyTo.senderCallsign || '')}</span>: ${escapeHtml(msg.replyTo.body || '')}
               </div>`
             : '';
@@ -2164,13 +2269,16 @@
           const reactionButtons = emojis
             .map((em) => {
               const count = msg.reactions && Array.isArray(msg.reactions[em]) ? msg.reactions[em].length : 0;
-              const active = msg.reactions && Array.isArray(msg.reactions[em]) && msg.reactions[em].includes(state.nodeId);
+              const active =
+                msg.reactions &&
+                Array.isArray(msg.reactions[em]) &&
+                msg.reactions[em].includes(state.nodeId);
               return `
                 <button
                   type="button"
                   data-react-msg="${escapeHtml(msg.id)}"
                   data-react-emoji="${em}"
-                  class="px-2 py-0.5 rounded-full text-[11px] border transition cursor-pointer ${
+                  class="px-1.5 py-0.5 rounded-full text-[10px] border transition cursor-pointer ${
                     active
                       ? 'bg-sky-600/35 border-sky-400/70 text-white'
                       : 'bg-slate-950/55 border-slate-700/70 text-slate-300 hover:bg-slate-800'
@@ -2183,25 +2291,25 @@
             .join('');
 
           row.innerHTML = `
-            <div class="max-w-[88%] sm:max-w-[74%] lg:max-w-[68%] ${bubbleTone} px-3.5 py-2.5 space-y-1.5 shadow-sm">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="max-w-[88%] sm:max-w-[74%] lg:max-w-[66%] ${bubbleTone} px-3 py-2 space-y-1 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                 <div class="flex items-center gap-1.5 font-semibold">
                   <span>${escapeHtml(isOwn ? 'Вы' : (msg.senderCallsign || msg.senderId || 'Участник'))}</span>
                   <span class="text-slate-400 font-normal">${escapeHtml(ZONE_NAMES[msg.zone] || msg.zone || '')}</span>
                   ${badges[msg.type] || ''}
                 </div>
-                <span class="font-mono text-[10px] text-slate-400">${escapeHtml(formatTime(msg.ts))}</span>
+                <span class="font-mono text-slate-400">${escapeHtml(formatTime(msg.ts))}</span>
               </div>
               ${replyHtml}
-              <p class="text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(msg.body)}</p>
-              <div class="flex items-center justify-between gap-3 pt-0.5">
+              <p class="text-xs sm:text-sm leading-snug break-words">${escapeHtml(msg.body)}</p>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
                 <div class="flex items-center gap-1 flex-wrap">
                   ${reactionButtons}
                 </div>
                 <button
                   type="button"
                   data-reply-msg="${escapeHtml(msg.id)}"
-                  class="text-[11px] text-sky-300 hover:text-sky-200 font-medium cursor-pointer shrink-0"
+                  class="text-[10px] text-sky-300 hover:text-sky-200 font-medium cursor-pointer shrink-0"
                 >
                   Ответить
                 </button>
@@ -2246,7 +2354,7 @@
         await saveMessageToDb(msg);
         renderFeed();
 
-        const deliveredCount = sendToPeersAndInternet(msg, null);
+        const deliveredCount = sendToPeersAndInternet(msg);
         if (deliveredCount > 0) {
           if (type === 'SOS') {
             await upsertOutboxItem({
@@ -2255,19 +2363,19 @@
               nextRetryAt: Date.now() + CONFIG.retryIntervalMs
             });
           }
-          showToast('Сообщение отправлено в сеть', 'success');
+          showToast('Отправлено', 'success');
         } else {
           await upsertOutboxItem({
             msg,
             attempts: 0,
             nextRetryAt: Date.now()
           });
-          showToast('Сохранено в очередь — отправится при появлении сети', 'warn');
+          showToast('Сохранено в очередь', 'warn');
         }
       }
 
       function triggerSosWithLocation() {
-        const prefix = `Срочно! Район: ${ZONE_NAMES[state.zone] || state.zone}, имя: ${state.callsign}.`;
+        const prefix = `Срочно! Район: ${ZONE_NAMES[state.zone] || state.zone}, ${state.callsign}.`;
         if (!navigator.geolocation) {
           sendOutgoingMessage(prefix, 'SOS', 9);
           return;
@@ -2288,33 +2396,7 @@
         );
       }
 
-      // --- Быстрые действия в ленте ---
-      function sendQuickAmurGreeting() {
-        sendOutgoingMessage(`Привет с Набережной Амура от ${state.callsign}!`, 'CHAT', 6, 'KHV-AMUR');
-      }
-
-      function checkDuplicateProtection() {
-        if (!state.lastSentMessage) {
-          showToast('Сначала отправьте любое сообщение', 'info');
-          return;
-        }
-        const before = state.totalMessages;
-        handleIncomingMeshMessage({ ...state.lastSentMessage }, null);
-        if (state.totalMessages === before) {
-          showToast('Дубликат успешно отклонён системой дедупликации', 'success');
-        }
-      }
-
-      function syncQueueNow() {
-        if (state.outbox.size === 0) {
-          announcePresenceToInternet();
-          showToast('Очередь пуста, статус в сети обновлён', 'info');
-          return;
-        }
-        flushOutbox();
-      }
-
-      // --- Полный аудит системы ---
+      // --- Аудит ---
       function runSystemAudit() {
         const hasQrLib = Boolean(window.QRCode && typeof window.QRCode.toCanvas === 'function');
         const hasJsQr = typeof jsQR === 'function';
@@ -2329,92 +2411,107 @@
 
         const checks = [
           {
-            title: 'QR-генератор и fallback',
+            title: 'QR-генератор и резерв',
             ok: true,
             detail: hasQrLib
-              ? 'Активен QRCode.toCanvas + встроенный резервный матричный генератор.'
-              : 'Активен встроенный резервный матричный QR-генератор (без внешнего CDN).'
+              ? 'QRCode.toCanvas + локальный матричный резерв активны.'
+              : 'Активен локальный матричный резерв QR.'
           },
           {
-            title: 'Сканер камеры и декодер',
+            title: 'Камера и декодер jsQR',
             ok: hasJsQr && isSecureOrLocal,
             detail: hasJsQr
               ? (isSecureOrLocal
-                  ? 'jsQR готов; доступ к камере разрешён в текущем контексте.'
-                  : 'jsQR готов; для доступа к камере на мобильном нужен HTTPS или localhost.')
-              : 'Библиотека jsQR не загрузилась; доступен ручной ввод и копирование кода.'
+                  ? 'jsQR готов; контекст безопасный (HTTPS/localhost).'
+                  : 'jsQR готов; для камеры нужен HTTPS или localhost.')
+              : 'jsQR недоступен; доступен ручной ввод кода.'
           },
           {
-            title: 'Локальное хранилище и очередь',
+            title: 'IndexedDB и очередь outbox',
             ok: hasIndexedDb,
             detail: hasIndexedDb
-              ? `IndexedDB активен (${CONFIG.dbName} v${CONFIG.dbVersion}). В очереди: ${state.outbox.size}.`
-              : 'IndexedDB недоступен; используется оперативная память сессии.'
+              ? `База активна (${CONFIG.dbName}). В очереди: ${state.outbox.size}.`
+              : 'IndexedDB недоступен; используется память сессии.'
           },
           {
-            title: 'P2P WebRTC и интернет-шина',
+            title: 'P2P WebRTC и шина сети',
             ok: hasRtc && (hasBroadcast || navigator.onLine),
-            detail: `RTCPeerConnection: ${hasRtc ? 'да' : 'нет'}, BroadcastChannel: ${hasBroadcast ? 'да' : 'нет'}, Сеть: ${navigator.onLine ? 'онлайн' : 'офлайн'}.`
+            detail: `WebRTC: ${hasRtc ? 'да' : 'нет'}, BroadcastChannel: ${hasBroadcast ? 'да' : 'нет'}, Сеть: ${navigator.onLine ? 'онлайн' : 'офлайн'}.`
           },
           {
-            title: 'Геопозиция и быстрые сигналы',
+            title: 'Геолокация и статусы',
             ok: hasGeo,
             detail: hasGeo
-              ? 'Geolocation API доступен для отправки координат в каналах Хабаровска.'
-              : 'Геолокация не поддерживается браузером; доступен ручной текст.'
+              ? 'Geolocation API доступен.'
+              : 'Геолокация недоступна в браузере.'
           },
           {
-            title: 'Аудит безопасности и дедупликации',
+            title: 'Анти-дубли и безопасность',
             ok: true,
-            detail: `Экранирование HTML активно, дубликаты отсекаются по ID (${state.seenIds.size} ключей в памяти).`
+            detail: `Экранирование HTML включено, кэш ID: ${state.seenIds.size}.`
           }
         ];
 
-        const passedCount = checks.filter((c) => c.ok).length;
-        const score = Math.min(100, Math.round(64 + (passedCount / checks.length) * 36));
-        els.auditScoreBadge.textContent = `Аудит: ${score}/100`;
+        const passed = checks.filter((c) => c.ok).length;
+        const score = Math.min(100, Math.round(64 + (passed / checks.length) * 36));
+        els.auditScoreBadge.textContent = `${score}/100`;
         els.auditTimestamp.textContent = `Обновлено: ${formatTime(Date.now())}`;
 
         els.auditFindingsList.innerHTML = checks
           .map(
             (item) => `
-              <div class="bg-slate-900/90 border ${item.ok ? 'border-emerald-500/25' : 'border-amber-500/35'} rounded-xl p-3 space-y-1">
+              <div class="bg-slate-900/90 border ${item.ok ? 'border-emerald-500/25' : 'border-amber-500/35'} rounded-xl p-2.5 space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-semibold text-slate-100">${escapeHtml(item.title)}</span>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                     item.ok
                       ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                       : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                   }">${item.ok ? 'OK' : 'ВНИМАНИЕ'}</span>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(item.detail)}</p>
+                <p class="text-[11px] text-slate-400 leading-snug">${escapeHtml(item.detail)}</p>
               </div>
             `
           )
           .join('');
       }
 
-      // --- События UI ---
+      // --- Привязка событий ---
       function bindEvents() {
-        els.openConnectBtn.addEventListener('click', () => openModal(els.connectDrawerModal));
-        els.closeConnectModalBtn.addEventListener('click', () => {
-          stopCameraScanner();
-          closeModal(els.connectDrawerModal);
-        });
-        els.connectDrawerModal.addEventListener('click', (e) => {
-          if (e.target === els.connectDrawerModal) {
-            stopCameraScanner();
-            closeModal(els.connectDrawerModal);
-          }
+        els.openMobileNavBtn.addEventListener('click', openMobileNavDrawer);
+        els.closeMobileNavBtn.addEventListener('click', closeMobileNavDrawer);
+        els.mobileNavDrawer.addEventListener('click', (e) => {
+          if (e.target === els.mobileNavDrawer) closeMobileNavDrawer();
         });
 
-        els.openAuditBtn.addEventListener('click', () => {
+        const openConnect = () => {
+          closeMobileNavDrawer();
+          openModal(els.connectDrawerModal);
+        };
+        const closeConnect = () => {
+          stopCameraScanner();
+          closeModal(els.connectDrawerModal);
+        };
+
+        els.openConnectBtn.addEventListener('click', openConnect);
+        els.mobileConnectTriggerBtn.addEventListener('click', openConnect);
+        els.closeConnectModalBtn.addEventListener('click', closeConnect);
+        els.connectDrawerModal.addEventListener('click', (e) => {
+          if (e.target === els.connectDrawerModal) closeConnect();
+        });
+
+        const openAudit = () => {
+          closeMobileNavDrawer();
           runSystemAudit();
           openModal(els.auditDrawerModal);
-        });
-        els.closeAuditModalBtn.addEventListener('click', () => closeModal(els.auditDrawerModal));
+        };
+        const closeAudit = () => closeModal(els.auditDrawerModal);
+
+        els.openAuditBtn.addEventListener('click', openAudit);
+        els.mobileAuditTriggerBtn.addEventListener('click', openAudit);
+        els.closeAuditModalBtn.addEventListener('click', closeAudit);
         els.auditDrawerModal.addEventListener('click', (e) => {
-          if (e.target === els.auditDrawerModal) closeModal(els.auditDrawerModal);
+          if (e.target === els.auditDrawerModal) closeAudit();
         });
 
         els.saveProfileBtn.addEventListener('click', saveProfile);
@@ -2442,21 +2539,13 @@
         els.generateQrBtn.addEventListener('click', handleGenerateSignalQr);
         els.generateContactQrBtn.addEventListener('click', generateContactInviteQr);
         els.expandQrBtn.addEventListener('click', openQrFullscreenModal);
-        els.closeQrModalBtn.addEventListener('click', closeQrFullscreenModal);
+        els.closeQrModalBtn.addEventListener('click', () => closeModal(els.qrFullscreenModal));
         els.qrFullscreenModal.addEventListener('click', (e) => {
-          if (e.target === els.qrFullscreenModal) closeQrFullscreenModal();
+          if (e.target === els.qrFullscreenModal) closeModal(els.qrFullscreenModal);
         });
         els.qrModalCopyBtn.addEventListener('click', () => {
           const code = state.lastQrText || els.outgoingSignalText.value;
-          if (!code) return;
-          els.outgoingSignalText.value = code;
-          els.outgoingSignalText.select();
-          try {
-            document.execCommand('copy');
-            showToast('QR-код скопирован', 'success');
-          } catch (_) {
-            showToast('Скопируйте код из поля ввода', 'info');
-          }
+          copyTextSafe(code, 'QR-код скопирован');
         });
         els.qrModalShareBtn.addEventListener('click', shareCurrentInvite);
 
@@ -2468,14 +2557,14 @@
         els.quickPingBtn.addEventListener('click', () => {
           announcePresenceToInternet();
           sendOutgoingMessage(
-            `Сигнал связи от ${state.callsign} (${ZONE_NAMES[state.zone] || state.zone}) — канал проверен.`,
+            `Пинг от ${state.callsign} (${ZONE_NAMES[state.zone] || state.zone}).`,
             'BEACON',
             4
           );
         });
         els.runAuditBtn.addEventListener('click', () => {
           runSystemAudit();
-          showToast('Полный аудит системы выполнен', 'success');
+          showToast('Аудит обновлён', 'success');
         });
 
         els.toggleCameraBtn.addEventListener('click', startCameraScanner);
@@ -2483,16 +2572,10 @@
 
         els.copyOutgoingBtn.addEventListener('click', () => {
           if (!els.outgoingSignalText.value) {
-            showToast('Сначала создайте QR-код', 'warn');
+            showToast('Сначала создайте код', 'warn');
             return;
           }
-          els.outgoingSignalText.select();
-          try {
-            document.execCommand('copy');
-            showToast('Код скопирован', 'success');
-          } catch (_) {
-            showToast('Выделите и скопируйте текст вручную', 'info');
-          }
+          copyTextSafe(els.outgoingSignalText.value, 'Код скопирован');
         });
 
         els.applySignalBtn.addEventListener('click', () => {
@@ -2501,7 +2584,7 @@
 
         els.flushOutboxBtn.addEventListener('click', () => {
           if (state.outbox.size === 0) {
-            showToast('Очередь неотправленных сообщений пуста', 'info');
+            showToast('Очередь пуста', 'info');
             return;
           }
           flushOutbox();
@@ -2510,7 +2593,7 @@
         els.clearHistoryBtn.addEventListener('click', async () => {
           await clearAllMessages();
           renderFeed();
-          showToast('Локальный кэш и очередь очищены', 'info');
+          showToast('История и очередь очищены', 'info');
         });
 
         els.sosBtn.addEventListener('click', triggerSosWithLocation);
@@ -2530,9 +2613,30 @@
           sendOutgoingMessage(val, 'CHAT', null, targetChannel);
         });
 
-        els.simRelaySosBtn.addEventListener('click', sendQuickAmurGreeting);
-        els.simDuplicateBtn.addEventListener('click', checkDuplicateProtection);
-        els.simBridgeBurstBtn.addEventListener('click', syncQueueNow);
+        els.simRelaySosBtn.addEventListener('click', () => {
+          sendOutgoingMessage(`Привет из #амур от ${state.callsign}!`, 'CHAT', 6, 'KHV-AMUR');
+        });
+
+        els.simDuplicateBtn.addEventListener('click', () => {
+          if (!state.lastSentMessage) {
+            showToast('Сначала отправьте сообщение', 'info');
+            return;
+          }
+          const before = state.totalMessages;
+          handleIncomingMeshMessage({ ...state.lastSentMessage }, null);
+          if (state.totalMessages === before) {
+            showToast('Дубликат отклонён', 'success');
+          }
+        });
+
+        els.simBridgeBurstBtn.addEventListener('click', () => {
+          if (state.outbox.size === 0) {
+            announcePresenceToInternet();
+            showToast('Очередь пуста, статус обновлён', 'info');
+            return;
+          }
+          flushOutbox();
+        });
 
         window.addEventListener('online', () => {
           announcePresenceToInternet();
@@ -2561,6 +2665,11 @@
 
         window.addEventListener('beforeunload', () => {
           stopCameraScanner();
+          publishInternetEnvelope({
+            kind: 'LEAVE',
+            senderId: state.nodeId,
+            ts: Date.now()
+          });
           if (state.sseSource) {
             try {
               state.sseSource.close();
@@ -2569,7 +2678,6 @@
         });
       }
 
-      // --- Инициализация ---
       async function init() {
         initProfile();
         setHandshakeMode('offer');
