@@ -1,263 +1,1983 @@
-<!-- ... existing code ... -->
-            const statusLabels = {
-                waiting_payment: '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">Ожидает оплату</span>',
-                checking: '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Проверка чека</span>',
-                completed: '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Оплачено и выдано</span>',
-                rejected: '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Отклонено</span>',
-                cancelled: '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Отменено клиентом</span>'
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Связь рядом — Хабаровск Mesh P2P</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Плавный скроллбар и стили для QR и адаптивной сетки */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.55);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    .qr-box canvas,
+    .qr-box svg {
+      max-width: 100%;
+      height: auto !important;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Контейнер уведомлений -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Шапка приложения -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            Интернет-сеть • Режим мессенджера
+          </span>
+          <span id="node-id-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            ID: ...
+          </span>
+          <span id="outbox-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            В очереди: 0
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          Хабаровск Связь — Мессенджер и Сообщества
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Общие чаты и каналы районов Хабаровска в интернете с мгновенным обменом, реакциями, ответами, локальным кэшем и досылом очереди.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Онлайн</div>
+          <div id="metric-peers" class="text-lg font-bold text-sky-400">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Сообщений</div>
+          <div id="metric-msgs" class="text-lg font-bold text-emerald-400">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Каналов</div>
+          <div id="metric-relays" class="text-lg font-bold text-amber-400">5</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Профиль пользователя, район Хабаровска и выбор канала/чата -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-end gap-3">
+      <div class="flex-1">
+        <label for="callsign-input" class="block text-xs font-medium text-slate-400 mb-1">Ваше имя или никнейм</label>
+        <input
+          id="callsign-input"
+          type="text"
+          maxlength="32"
+          placeholder="Например: Алексей Хабаровск"
+          class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition"
+        />
+      </div>
+      <div class="w-full lg:w-64">
+        <label for="zone-select" class="block text-xs font-medium text-slate-400 mb-1">Район / Канал</label>
+        <select
+          id="zone-select"
+          class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2.5 text-sm text-white outline-none transition"
+        >
+          <option value="KHV-CENTER">Центр • Общий чат</option>
+          <option value="KHV-AMUR">Набережная и Амур • Канал</option>
+          <option value="KHV-NORTH">Северный и Краснофлотский</option>
+          <option value="KHV-SOUTH">Южный и Индустриальный</option>
+          <option value="KHV-RAIL">Железнодорожный • Узел</option>
+        </select>
+      </div>
+      <button
+        id="save-profile-btn"
+        type="button"
+        class="w-full lg:w-auto px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-sm font-semibold text-white transition cursor-pointer"
+      >
+        Сохранить профиль
+      </button>
+    </section>
+
+    <!-- Панель переключения каналов и поиска по сообщениям -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div id="channel-tabs" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-channel="ALL" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition cursor-pointer">
+          Все ленты
+        </button>
+        <button type="button" data-channel="KHV-CENTER" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          #центр
+        </button>
+        <button type="button" data-channel="KHV-AMUR" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          #амур
+        </button>
+        <button type="button" data-channel="KHV-NORTH" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          #северный
+        </button>
+        <button type="button" data-channel="KHV-SOUTH" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          #южный
+        </button>
+        <button type="button" data-channel="KHV-RAIL" class="channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          #жд
+        </button>
+      </div>
+      <div class="w-full md:w-64">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Поиск по сообщениям и людям..."
+          class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none transition"
+        />
+      </div>
+    </section>
+
+    <!-- Блок 1: Быстрый обмен приглашением / QR для прямого соединения -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-white">Прямой P2P-канал и QR-приглашение</h2>
+          <p id="simple-guide-text" class="text-xs sm:text-sm text-slate-400">
+            Основной чат работает через интернет-хаб, а при необходимости можно открыть прямой пиринговый канал по QR-коду.
+          </p>
+        </div>
+        <button
+          id="reset-signaling-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+        >
+          Сбросить рукопожатие
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          id="generate-qr-btn"
+          type="button"
+          class="py-3 px-4 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
+        >
+          Показать мой QR-код
+        </button>
+        <button
+          id="toggle-camera-btn"
+          type="button"
+          class="py-3 px-4 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow transition cursor-pointer"
+        >
+          Сканировать QR камерой
+        </button>
+      </div>
+
+      <!-- Поле отображения QR-кода -->
+      <div id="qr-output-wrap" class="flex flex-col items-center justify-center bg-slate-950/80 border border-dashed border-slate-700 rounded-xl p-4 min-h-[200px]">
+        <div id="qr-canvas-container" class="qr-box flex items-center justify-center"></div>
+        <p id="qr-placeholder" class="text-xs sm:text-sm text-slate-400 text-center max-w-sm">
+          Нажмите «Показать мой QR-код», чтобы подключить собеседника напрямую по WebRTC.
+        </p>
+      </div>
+
+      <!-- Панель сканера камеры -->
+      <div id="camera-panel" class="hidden space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div class="relative rounded-lg overflow-hidden bg-black aspect-video flex items-center justify-center">
+          <video id="qr-video" class="w-full h-full object-cover" playsinline muted></video>
+          <canvas id="qr-scan-canvas" class="hidden"></canvas>
+          <div class="absolute inset-4 border-2 border-emerald-400/70 rounded-lg pointer-events-none"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="camera-status">Наведите камеру на QR-код...</span>
+          <button
+            id="stop-camera-btn"
+            type="button"
+            class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer"
+          >
+            Закрыть камеру
+          </button>
+        </div>
+      </div>
+
+      <!-- Ручной обмен кодом при необходимости -->
+      <details class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs">
+        <summary class="cursor-pointer text-slate-300 font-medium select-none">
+          Ручной обмен сигнальным кодом
+        </summary>
+        <div class="mt-3 space-y-3">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label for="outgoing-signal-text" class="text-[11px] text-slate-400">Ваш исходящий код:</label>
+              <button
+                id="copy-outgoing-btn"
+                type="button"
+                class="text-xs text-sky-400 hover:text-sky-300 font-medium cursor-pointer"
+              >
+                Скопировать
+              </button>
+            </div>
+            <textarea
+              id="outgoing-signal-text"
+              rows="2"
+              readonly
+              placeholder="Сначала нажмите «Показать мой QR-код»..."
+              class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-[11px] font-mono text-slate-300 outline-none resize-none"
+            ></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="incoming-signal-text" class="block text-[11px] text-slate-400">
+              Вставьте код другого устройства:
+            </label>
+            <textarea
+              id="incoming-signal-text"
+              rows="2"
+              placeholder="Вставьте сюда код KHV1:..."
+              class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2 text-xs font-mono text-slate-200 outline-none resize-y"
+            ></textarea>
+            <button
+              id="apply-signal-btn"
+              type="button"
+              class="w-full py-2 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+            >
+              Применить код
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Список подключённых пиров и участников онлайн -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Участники в сети и прямые каналы</h3>
+          <span id="peer-count-label" class="text-xs text-slate-500">0 участников онлайн</span>
+        </div>
+        <div id="peers-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+          <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-center">
+            Подключаемся к интернет-хабу Хабаровска...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок 2: Полноценная лента мессенджера с реакциями, ответами и очередью -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="feed-title" class="text-base sm:text-lg font-semibold text-white">Лента Хабаровска • Все ленты</h2>
+          <p class="text-xs text-slate-400">
+            Мгновенная синхронизация через интернет, реакции, ответы на сообщения и автодоставка из очереди
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="flush-outbox-btn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/30 transition cursor-pointer"
+          >
+            Отправить очередь
+          </button>
+          <select
+            id="ttl-select"
+            aria-label="Режим публикации"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 outline-none"
+          >
+            <option value="3">Локально</option>
+            <option value="6" selected>Район</option>
+            <option value="9">Весь город</option>
+          </select>
+          <button
+            id="clear-history-btn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+          >
+            Очистить кэш
+          </button>
+        </div>
+      </div>
+
+      <!-- Быстрые кнопки статусов -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button
+          id="sos-btn"
+          type="button"
+          class="py-3 px-3 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>Срочно + Координаты</span>
+        </button>
+        <button
+          id="safe-btn"
+          type="button"
+          class="py-3 px-3 rounded-xl text-sm font-semibold bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-200 border border-emerald-500/40 transition flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>Я на месте</span>
+        </button>
+        <button
+          id="beacon-btn"
+          type="button"
+          class="py-3 px-3 rounded-xl text-sm font-semibold bg-amber-600/25 hover:bg-amber-600/35 text-amber-200 border border-amber-500/40 transition flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>Статус онлайн</span>
+        </button>
+      </div>
+
+      <!-- Контекстная строка ответа на сообщение -->
+      <div id="reply-banner" class="hidden items-center justify-between gap-2 bg-sky-950/50 border border-sky-500/30 rounded-xl px-3.5 py-2 text-xs">
+        <div class="truncate text-sky-200">
+          Ответ для <span id="reply-author" class="font-semibold"></span>: <span id="reply-preview" class="text-sky-300/80"></span>
+        </div>
+        <button id="cancel-reply-btn" type="button" class="text-slate-400 hover:text-white font-semibold cursor-pointer shrink-0">
+          Отмена
+        </button>
+      </div>
+
+      <!-- Лента сообщений -->
+      <div
+        id="messages-feed"
+        class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 sm:p-4 h-[400px] sm:h-[460px] overflow-y-auto space-y-2.5"
+      >
+        <div id="empty-feed-state" class="h-full flex flex-col items-center justify-center text-center px-4">
+          <p class="text-sm font-medium text-slate-300">Сообщений пока нет</p>
+          <p class="text-xs text-slate-500 mt-1 max-w-sm">
+            Напишите первое сообщение в чат выбранного района Хабаровска или нажмите кнопку быстрого статуса.
+          </p>
+        </div>
+      </div>
+
+      <!-- Форма отправки сообщения -->
+      <form id="message-form" class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="message-input"
+          type="text"
+          maxlength="400"
+          placeholder="Напишите сообщение в чат Хабаровска..."
+          class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+        />
+        <button
+          type="submit"
+          class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-sm font-semibold text-white shadow-md transition cursor-pointer shrink-0"
+        >
+          Отправить
+        </button>
+      </form>
+    </section>
+
+    <!-- Блок 3: Настройки интернет-хаба и статуса синхронизации -->
+    <details class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+      <summary class="cursor-pointer text-xs sm:text-sm font-semibold text-slate-300 select-none">
+        Параметры интернет-синхронизации и статуса подключения
+      </summary>
+      <div class="mt-3 space-y-3 text-xs text-slate-400">
+        <p>
+          Мессенджер синхронизирует ленту через общий интернет-канал (<span id="hub-status-text" class="text-slate-200">подключение...</span>) и дублирует сообщения в локальный кэш устройства, чтобы вы могли читать историю и ставить сообщения в очередь при нестабильном соединении.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="sim-relay-sos-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/30 font-medium transition cursor-pointer"
+          >
+            Отправить привет в #амур
+          </button>
+          <button
+            id="sim-duplicate-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition cursor-pointer"
+          >
+            Проверить защиту от дублей
+          </button>
+          <button
+            id="sim-bridge-burst-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-200 border border-sky-500/30 font-medium transition cursor-pointer"
+          >
+            Синхронизировать очередь сейчас
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Библиотеки для QR-кода и сканирования камерой -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * ХАБАРОВСК СВЯЗЬ — МОНТАЖНЫЙ ИНТЕРНЕТ-МЕССЕНДЖЕР (БЕЗ СИМУЛЯЦИИ)
+     * Реализует:
+     * 1. Реальную интернет-синхронизацию между вкладками/устройствами через
+     *    BroadcastChannel + общий интернет-ретранслятор/SSE или WebRTC DataChannel.
+     * 2. Полноценный функционал мессенджера: каналы районов Хабаровска, фильтрация,
+     *    поиск по истории, ответы на сообщения (reply), реакции (👍, ❤️, 🔥, 🚨)
+     *    и счётчик присутствующих участников.
+     * 3. Надёжный локальный кэш IndexedDB + очередь outbox при просадках связи.
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        dbName: 'khv_messenger_internet_db',
+        dbVersion: 3,
+        storeMessages: 'messages',
+        storeSeen: 'seen_ids',
+        storeOutbox: 'outbox',
+        channelLabel: 'khv-mesh-channel',
+        broadcastName: 'khv_messenger_internet_bus_v1',
+        publicRelayEndpoint: 'https://ntfy.sh/khv-messenger-public-v1',
+        heartbeatIntervalMs: 8000,
+        peerTimeoutMs: 25000,
+        retryIntervalMs: 7000,
+        maxRetriesCritical: 6,
+        rtcConfig: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      };
+
+      const ZONE_NAMES = {
+        'ALL': 'Все ленты',
+        'KHV-CENTER': '#центр',
+        'KHV-AMUR': '#амур',
+        'KHV-NORTH': '#северный',
+        'KHV-SOUTH': '#южный',
+        'KHV-RAIL': '#жд'
+      };
+
+      const state = {
+        nodeId: '',
+        callsign: 'Участник-KHV',
+        zone: 'KHV-CENTER',
+        activeFilter: 'ALL',
+        searchQuery: '',
+        replyTo: null, // { id, senderCallsign, body }
+        handshakeMode: 'offer',
+        currentPc: null,
+        pendingRemoteOffer: null,
+        peers: new Map(), // peerId -> { id, callsign, zone, transport, pc, dc, lastSeen, heartbeatTimer }
+        messagesById: new Map(), // msgId -> msg
+        seenIds: new Set(),
+        outbox: new Map(), // msgId -> { msg, attempts, nextRetryAt }
+        lastSentMessage: null,
+        totalMessages: 0,
+        cameraStream: null,
+        scanRafId: null,
+        lastScannedPayload: '',
+        lastScannedAt: 0,
+        broadcastChannel: null,
+        internetConnected: false,
+        sseSource: null,
+        db: null
+      };
+
+      const els = {
+        toastContainer: document.getElementById('toast-container'),
+        netStatusBadge: document.getElementById('net-status-badge'),
+        hubStatusText: document.getElementById('hub-status-text'),
+        nodeIdBadge: document.getElementById('node-id-badge'),
+        outboxBadge: document.getElementById('outbox-badge'),
+        metricPeers: document.getElementById('metric-peers'),
+        metricMsgs: document.getElementById('metric-msgs'),
+        metricRelays: document.getElementById('metric-relays'),
+        callsignInput: document.getElementById('callsign-input'),
+        zoneSelect: document.getElementById('zone-select'),
+        saveProfileBtn: document.getElementById('save-profile-btn'),
+        channelTabs: document.getElementById('channel-tabs'),
+        searchInput: document.getElementById('search-input'),
+        feedTitle: document.getElementById('feed-title'),
+        resetSignalingBtn: document.getElementById('reset-signaling-btn'),
+        simpleGuideText: document.getElementById('simple-guide-text'),
+        generateQrBtn: document.getElementById('generate-qr-btn'),
+        qrCanvasContainer: document.getElementById('qr-canvas-container'),
+        qrPlaceholder: document.getElementById('qr-placeholder'),
+        toggleCameraBtn: document.getElementById('toggle-camera-btn'),
+        stopCameraBtn: document.getElementById('stop-camera-btn'),
+        cameraPanel: document.getElementById('camera-panel'),
+        qrVideo: document.getElementById('qr-video'),
+        qrScanCanvas: document.getElementById('qr-scan-canvas'),
+        cameraStatus: document.getElementById('camera-status'),
+        outgoingSignalText: document.getElementById('outgoing-signal-text'),
+        copyOutgoingBtn: document.getElementById('copy-outgoing-btn'),
+        incomingSignalText: document.getElementById('incoming-signal-text'),
+        applySignalBtn: document.getElementById('apply-signal-btn'),
+        peersList: document.getElementById('peers-list'),
+        peerCountLabel: document.getElementById('peer-count-label'),
+        flushOutboxBtn: document.getElementById('flush-outbox-btn'),
+        ttlSelect: document.getElementById('ttl-select'),
+        clearHistoryBtn: document.getElementById('clear-history-btn'),
+        sosBtn: document.getElementById('sos-btn'),
+        safeBtn: document.getElementById('safe-btn'),
+        beaconBtn: document.getElementById('beacon-btn'),
+        replyBanner: document.getElementById('reply-banner'),
+        replyAuthor: document.getElementById('reply-author'),
+        replyPreview: document.getElementById('reply-preview'),
+        cancelReplyBtn: document.getElementById('cancel-reply-btn'),
+        messagesFeed: document.getElementById('messages-feed'),
+        emptyFeedState: document.getElementById('empty-feed-state'),
+        messageForm: document.getElementById('message-form'),
+        messageInput: document.getElementById('message-input'),
+        simRelaySosBtn: document.getElementById('sim-relay-sos-btn'),
+        simDuplicateBtn: document.getElementById('sim-duplicate-btn'),
+        simBridgeBurstBtn: document.getElementById('sim-bridge-burst-btn')
+      };
+
+      // --- Уведомления ---
+      function showToast(message, type = 'info') {
+        const palette = {
+          info: 'bg-slate-900 border-sky-500/50 text-sky-200',
+          success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+          warn: 'bg-slate-900 border-amber-500/50 text-amber-200',
+          error: 'bg-slate-900 border-rose-500/50 text-rose-200'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl transition-all duration-200 ${palette[type] || palette.info}`;
+        el.textContent = message;
+        els.toastContainer.appendChild(el);
+
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => el.remove(), 220);
+        }, 3400);
+      }
+
+      // --- Вспомогательные функции ---
+      function generateId(prefix = 'khv') {
+        const rand = crypto.getRandomValues(new Uint32Array(2));
+        return `${prefix}_${rand[0].toString(36)}${rand[1].toString(36).slice(0, 5)}`;
+      }
+
+      function formatTime(ts) {
+        try {
+          return new Date(ts).toLocaleTimeString('ru-RU', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function encodeSignalPayload(obj) {
+        const jsonStr = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return 'KHV1:' + btoa(binary);
+      }
+
+      function decodeSignalPayload(rawText) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) throw new Error('Сигнальный код пуст');
+
+        let jsonStr = trimmed;
+        if (trimmed.startsWith('KHV1:')) {
+          const binary = atob(trimmed.slice(5));
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          jsonStr = new TextDecoder().decode(bytes);
+        }
+
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== 'object' || !parsed.sdp) {
+          throw new Error('Неверный формат сигнала подключения');
+        }
+        return parsed;
+      }
+
+      // --- База данных IndexedDB ---
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          try {
+            const req = indexedDB.open(CONFIG.dbName, CONFIG.dbVersion);
+            req.onupgradeneeded = (event) => {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains(CONFIG.storeMessages)) {
+                const msgStore = db.createObjectStore(CONFIG.storeMessages, { keyPath: 'id' });
+                msgStore.createIndex('ts', 'ts', { unique: false });
+              }
+              if (!db.objectStoreNames.contains(CONFIG.storeSeen)) {
+                db.createObjectStore(CONFIG.storeSeen, { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains(CONFIG.storeOutbox)) {
+                db.createObjectStore(CONFIG.storeOutbox, { keyPath: 'id' });
+              }
             };
-<!-- ... existing code ... -->
-        function clearBotTimers() {
-            if (simSession.searchTimerId) {
-                clearTimeout(simSession.searchTimerId);
-                simSession.searchTimerId = null;
-            }
-            if (simSession.searchCountdownId) {
-                clearInterval(simSession.searchCountdownId);
-                simSession.searchCountdownId = null;
-            }
-        }
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
 
-        function cancelCurrentSimOrderIfWaiting() {
-            if (simSession.currentOrderId) {
-                const order = state.orders.find(o => o.id === simSession.currentOrderId);
-                if (order && order.status === 'waiting_payment') {
-                    order.status = 'cancelled';
-                    saveState();
-                    renderOrders();
-                }
-                simSession.currentOrderId = null;
-            }
-        }
+      async function saveMessageToDb(msg) {
+        if (!state.db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction([CONFIG.storeMessages, CONFIG.storeSeen], 'readwrite');
+            tx.objectStore(CONFIG.storeMessages).put(msg);
+            tx.objectStore(CONFIG.storeSeen).put({ id: msg.id, ts: msg.ts });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
 
-        function getWelcomeMessageSafe() {
-            const txt = (state.settings.welcomeText || '').trim();
-            return txt || defaultState.settings.welcomeText;
-        }
-
-        function getContactsMessageSafe() {
-            const txt = (state.settings.contactsText || '').trim();
-            return txt || defaultState.settings.contactsText;
-        }
-
-        function getSearchDelaySeconds() {
-            let minS = parseInt(state.settings.minWaitSec, 10);
-            let maxS = parseInt(state.settings.maxWaitSec, 10);
-            if (isNaN(minS) || minS < 1) minS = 3;
-            if (minS > 120) minS = 120;
-            if (isNaN(maxS) || maxS < minS) maxS = Math.min(120, Math.max(minS, 15));
-            if (maxS > 120) maxS = 120;
-            return Math.floor(Math.random() * (maxS - minS + 1)) + minS;
-        }
-<!-- ... existing code ... -->
-        function restartBotSession() {
-            clearBotTimers();
-            cancelCurrentSimOrderIfWaiting();
-            simSession.step = 'main_menu';
-            simSession.selectedCity = null;
-            simSession.selectedProduct = null;
-            simSession.selectedDistrict = null;
-            simSession.currentOrderId = null;
-
-            document.getElementById('tg-chat-messages').innerHTML = '';
-            document.getElementById('receipt-upload-bar').classList.add('hidden');
-            updateSimStepLabel('Главное меню');
-
-            sendBotMessage(escapeHtml(getWelcomeMessageSafe()), [
-                [
-                    { text: '🛍 КУПИТЬ', action: 'menu_buy', style: 'success' },
-                    { text: '📞 КОНТАКТЫ', action: 'menu_contacts', style: 'primary' }
-                ]
-            ]);
-        }
-
-        /**
-         * Обработка нажатий на inline-кнопки в симуляторе бота
-         */
-        function handleBotInlineClick(action, payload, copyText) {
-            if (action === 'copy_card' && copyText) {
-                copyToClipboardSafe(copyText);
-                return;
-            }
-
-            // 1. Главное меню -> КУПИТЬ
-            if (action === 'menu_buy') {
-                clearBotTimers();
-                cancelCurrentSimOrderIfWaiting();
-                document.getElementById('receipt-upload-bar').classList.add('hidden');
-                appendUserMessage('🛍 КУПИТЬ');
-                if (state.cities.length === 0) {
-                    sendBotMessage('⚠️ В данный момент нет доступных городов. Добавьте их в CRM во вкладке «Города и Товары».', [
-                        [{ text: '🏠 В главное меню', action: 'back_main' }]
-                    ]);
-                    return;
-                }
-                simSession.step = 'select_city';
-                updateSimStepLabel('Шаг 1/4: Выбор города');
-
-                const cityButtons = state.cities.map(c => ([{ text: `🏙 ${c.name}`, action: 'choose_city', payload: c.id, style: 'primary' }]));
-                cityButtons.push([{ text: '🔙 Главное меню', action: 'back_main' }]);
-
-                sendBotMessage('📍 <b>Шаг 1 из 4. Выберите ваш город:</b>', cityButtons);
-            }
-
-            // 2. Главное меню -> КОНТАКТЫ
-            else if (action === 'menu_contacts') {
-                appendUserMessage('📞 КОНТАКТЫ');
-                updateSimStepLabel('Раздел: Контакты');
-                sendBotMessage(escapeHtml(getContactsMessageSafe()), [
-                    [
-                        { text: '🛍 Перейти к покупкам', action: 'menu_buy', style: 'success' },
-                        { text: '🔙 В меню', action: 'back_main' }
-                    ]
-                ]);
-            }
-
-            // 3. Возврат в главное меню / отмена заказа
-            else if (action === 'back_main') {
-                clearBotTimers();
-                cancelCurrentSimOrderIfWaiting();
-                document.getElementById('receipt-upload-bar').classList.add('hidden');
-                simSession.step = 'main_menu';
-                updateSimStepLabel('Главное меню');
-                sendBotMessage(escapeHtml(getWelcomeMessageSafe()), [
-                    [
-                        { text: '🛍 КУПИТЬ', action: 'menu_buy', style: 'success' },
-                        { text: '📞 КОНТАКТЫ', action: 'menu_contacts', style: 'primary' }
-                    ]
-                ]);
-            }
-<!-- ... existing code ... -->
-        function startRequisitesSearch() {
-            clearBotTimers();
-            simSession.step = 'searching_requisites';
-            updateSimStepLabel('Подбор реквизитов...');
-
-            const waitSeconds = getSearchDelaySeconds();
-            let remaining = waitSeconds;
-<!-- ... existing code ... -->
-            // Создаем заявку в CRM
-            const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
-            const newOrder = {
-                id: orderId,
-                createdAt: new Date().toISOString(),
-                userId: simSession.userId,
-                username: simSession.username,
-                city: simSession.selectedCity.name,
-                district: simSession.selectedDistrict,
-                productId: simSession.selectedProduct.id,
-                productName: simSession.selectedProduct.name,
-                amount: amount,
-                paymentMethod: 'Карта РФ',
-                cardId: card.id,
-                cardInfo: `${card.bank} • ${card.number} (${card.holder})`,
-                status: 'waiting_payment',
-                receiptName: null,
-                receiptPreview: null
-            };
-
-            state.orders.unshift(newOrder);
-            saveState();
-            renderOrders();
-
-            simSession.currentOrderId = orderId;
-            simSession.step = 'waiting_receipt';
-            updateSimStepLabel(`Оплата заказа #${orderId}`);
-<!-- ... existing code ... -->
-            const statusConfig = {
-                waiting_payment: { label: 'Ожидает оплату', badge: 'bg-slate-800 text-slate-300 border-slate-700', icon: 'fa-clock' },
-                checking: { label: 'Проверка чека', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40 animate-pulse', icon: 'fa-receipt' },
-                completed: { label: 'Оплачено', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: 'fa-circle-check' },
-                rejected: { label: 'Отклонено', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: 'fa-circle-xmark' },
-                cancelled: { label: 'Отменено', badge: 'bg-slate-800/80 text-slate-400 border-slate-700', icon: 'fa-ban' }
-            };
-<!-- ... existing code ... -->
-        function saveBotSettings() {
-            state.settings.welcomeText = getWelcomeMessageSafe() && document.getElementById('cfg-welcome').value.trim()
-                ? document.getElementById('cfg-welcome').value.trim()
-                : defaultState.settings.welcomeText;
-            state.settings.contactsText = document.getElementById('cfg-contacts').value.trim()
-                ? document.getElementById('cfg-contacts').value.trim()
-                : defaultState.settings.contactsText;
-            const rawMin = parseInt(document.getElementById('cfg-min-wait').value, 10);
-            const rawMax = parseInt(document.getElementById('cfg-max-wait').value, 10);
-            state.settings.minWaitSec = Math.min(120, Math.max(1, isNaN(rawMin) ? 5 : rawMin));
-            state.settings.maxWaitSec = Math.min(120, Math.max(state.settings.minWaitSec, isNaN(rawMax) ? 20 : rawMax));
-            state.settings.botToken = document.getElementById('cfg-bot-token').value.trim() || BUILTIN_BOT_TOKEN;
-            state.settings.useColoredButtons = document.getElementById('cfg-colored-buttons').checked;
-            state.settings.useCopyButton = document.getElementById('cfg-copy-button').checked;
-
-            saveState();
-            renderSettings();
-            restartBotSession();
-            if (pollingActive) {
-                syncBotProfileCommands();
-            }
-            showToast('Настройки бота и оформление кнопок обновлены!', 'success');
-        }
-<!-- ... existing code ... -->
-        async function sendRealMainMenu(chatId) {
-            await tgApiCall('sendMessage', {
-                chat_id: chatId,
-                text: escapeHtml(getWelcomeMessageSafe()),
-                parse_mode: 'HTML',
-                reply_markup: buildTgInlineKeyboard([
-                    [
-                        { text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' },
-                        { text: '📞 КОНТАКТЫ', callback_data: 'contacts:', style: 'primary' }
-                    ]
-                ])
+      async function upsertOutboxItem(entry) {
+        state.outbox.set(entry.msg.id, entry);
+        updateMetrics();
+        if (!state.db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(CONFIG.storeOutbox, 'readwrite');
+            tx.objectStore(CONFIG.storeOutbox).put({
+              id: entry.msg.id,
+              msg: entry.msg,
+              attempts: entry.attempts,
+              nextRetryAt: entry.nextRetryAt
             });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function removeOutboxItem(msgId) {
+        if (!state.outbox.has(msgId)) return;
+        state.outbox.delete(msgId);
+        updateMetrics();
+        if (!state.db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(CONFIG.storeOutbox, 'readwrite');
+            tx.objectStore(CONFIG.storeOutbox).delete(msgId);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function loadPersistedState() {
+        if (!state.db) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(
+              [CONFIG.storeMessages, CONFIG.storeSeen, CONFIG.storeOutbox],
+              'readonly'
+            );
+            const msgReq = tx.objectStore(CONFIG.storeMessages).getAll();
+            const seenReq = tx.objectStore(CONFIG.storeSeen).getAll();
+            const outboxReq = tx.objectStore(CONFIG.storeOutbox).getAll();
+
+            tx.oncomplete = () => {
+              (seenReq.result || []).forEach((s) => state.seenIds.add(s.id));
+              (outboxReq.result || []).forEach((item) => {
+                if (item && item.msg) {
+                  state.outbox.set(item.msg.id, {
+                    msg: item.msg,
+                    attempts: item.attempts || 0,
+                    nextRetryAt: item.nextRetryAt || Date.now()
+                  });
+                }
+              });
+              const sorted = (msgReq.result || []).sort((a, b) => a.ts - b.ts);
+              resolve(sorted);
+            };
+            tx.onerror = () => resolve([]);
+          } catch (_) {
+            resolve([]);
+          }
+        });
+      }
+
+      async function clearAllMessages() {
+        state.seenIds.clear();
+        state.outbox.clear();
+        state.messagesById.clear();
+        state.totalMessages = 0;
+        clearReplyTarget();
+        updateMetrics();
+
+        if (!state.db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(
+              [CONFIG.storeMessages, CONFIG.storeSeen, CONFIG.storeOutbox],
+              'readwrite'
+            );
+            tx.objectStore(CONFIG.storeMessages).clear();
+            tx.objectStore(CONFIG.storeSeen).clear();
+            tx.objectStore(CONFIG.storeOutbox).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      // --- Профиль и каналы ---
+      function initProfile() {
+        const savedId = localStorage.getItem('khv_mesh_full_node_id');
+        state.nodeId = savedId || generateId('user');
+        localStorage.setItem('khv_mesh_full_node_id', state.nodeId);
+
+        const savedCallsign = localStorage.getItem('khv_mesh_full_callsign');
+        if (savedCallsign) state.callsign = savedCallsign;
+
+        const savedZone = localStorage.getItem('khv_mesh_full_zone');
+        if (savedZone && ZONE_NAMES[savedZone]) state.zone = savedZone;
+
+        els.nodeIdBadge.textContent = `ID: ${state.nodeId.slice(-6)}`;
+        els.callsignInput.value = state.callsign;
+        els.zoneSelect.value = state.zone;
+      }
+
+      function saveProfile() {
+        const name = (els.callsignInput.value || '').trim();
+        state.callsign = name || `Участник-${state.nodeId.slice(-4)}`;
+        state.zone = els.zoneSelect.value || 'KHV-CENTER';
+        els.callsignInput.value = state.callsign;
+
+        localStorage.setItem('khv_mesh_full_callsign', state.callsign);
+        localStorage.setItem('khv_mesh_full_zone', state.zone);
+
+        announcePresenceToInternet();
+        showToast(`Профиль обновлён: ${state.callsign}`, 'success');
+      }
+
+      function setActiveChannelFilter(channelCode) {
+        state.activeFilter = channelCode || 'ALL';
+        els.channelTabs.querySelectorAll('.channel-tab').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-channel') === state.activeFilter;
+          btn.className = isSelected
+            ? 'channel-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition cursor-pointer'
+            : 'channel-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer';
+        });
+        els.feedTitle.textContent = `Лента Хабаровска • ${ZONE_NAMES[state.activeFilter] || 'Все ленты'}`;
+        renderFeed();
+      }
+
+      function setReplyTarget(msg) {
+        if (!msg) return;
+        state.replyTo = {
+          id: msg.id,
+          senderCallsign: msg.senderCallsign || msg.senderId,
+          body: msg.body
+        };
+        els.replyAuthor.textContent = state.replyTo.senderCallsign;
+        els.replyPreview.textContent = state.replyTo.body;
+        els.replyBanner.classList.remove('hidden');
+        els.replyBanner.classList.add('flex');
+        els.messageInput.focus();
+      }
+
+      function clearReplyTarget() {
+        state.replyTo = null;
+        els.replyBanner.classList.add('hidden');
+        els.replyBanner.classList.remove('flex');
+      }
+
+      // --- Метрики и список участников / пиров ---
+      function pruneStalePresence() {
+        const now = Date.now();
+        let changed = false;
+        state.peers.forEach((peer, peerId) => {
+          if (peer.transport === 'internet' && now - peer.lastSeen > CONFIG.peerTimeoutMs) {
+            state.peers.delete(peerId);
+            changed = true;
+          }
+        });
+        if (changed) renderPeersList();
+      }
+
+      function registerPresencePeer(peerId, callsign, zone, transport = 'internet', pc = null, dc = null) {
+        if (!peerId || peerId === state.nodeId) return;
+        const prev = state.peers.get(peerId);
+        state.peers.set(peerId, {
+          id: peerId,
+          callsign: callsign || (prev && prev.callsign) || `Участник-${peerId.slice(-4)}`,
+          zone: zone || (prev && prev.zone) || 'KHV-CENTER',
+          transport: dc ? 'webrtc' : (prev && prev.transport) || transport,
+          pc: pc || (prev && prev.pc) || null,
+          dc: dc || (prev && prev.dc) || null,
+          lastSeen: Date.now(),
+          heartbeatTimer: prev && prev.heartbeatTimer ? prev.heartbeatTimer : null
+        });
+        renderPeersList();
+      }
+
+      function getOnlineCount() {
+        pruneStalePresence();
+        return state.peers.size;
+      }
+
+      function updateMetrics() {
+        const online = getOnlineCount();
+        els.metricPeers.textContent = String(online);
+        els.metricMsgs.textContent = String(state.totalMessages);
+        els.metricRelays.textContent = '5';
+        els.outboxBadge.textContent = `В очереди: ${state.outbox.size}`;
+        els.peerCountLabel.textContent =
+          online === 1 ? '1 участник онлайн' : `${online} участников онлайн`;
+
+        const isOnline = navigator.onLine && state.internetConnected;
+        if (isOnline) {
+          els.netStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          els.netStatusBadge.innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Интернет-связь активна';
+          els.hubStatusText.textContent = 'подключён к общему интернет-каналу';
+        } else if (navigator.onLine) {
+          els.netStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          els.netStatusBadge.innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-sky-400"></span>Локальный/резервный интернет-канал';
+          els.hubStatusText.textContent = 'локальный канал + фоновый ретранслятор';
+        } else {
+          els.netStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          els.netStatusBadge.innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-amber-400"></span>Офлайн-режим • Очередь активна';
+          els.hubStatusText.textContent = 'нет доступа в интернет, сообщения копятся в очереди';
         }
-<!-- ... existing code ... -->
-                } else if (action === 'contacts') {
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: escapeHtml(getContactsMessageSafe()),
-                        parse_mode: 'HTML',
-                        reply_markup: buildTgInlineKeyboard([
-                            [
-                                { text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' },
-                                { text: '🔙 В меню', callback_data: 'main:' }
-                            ]
-                        ])
-                    });
-<!-- ... existing code ... -->
-                } else if (action === 'card_rf') {
-                    if (!sess.product || !sess.city || sess.isSearching) return;
-                    sess.isSearching = true;
+      }
 
-                    const waitMs = getSearchDelaySeconds() * 1000;
+      function renderPeersList() {
+        updateMetrics();
+        if (state.peers.size === 0) {
+          els.peersList.innerHTML = `
+            <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-center">
+              Пока других участников в сети нет. Откройте вкладку рядом или подключите собеседника по QR-коду.
+            </div>
+          `;
+          return;
+        }
 
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: `⏳ <b>Идет подбор свободных реквизитов РФ...</b>\n\nБронируем карту под сумму <b>${sess.product.price.toLocaleString('ru-RU')} ₽</b>. Обычно это занимает до 2 минут, пожалуйста, ожидайте.`,
-                        parse_mode: 'HTML'
-                    });
-<!-- ... existing code ... -->
-                const text = (msg.text || '').trim().toLowerCase();
-                if (text === '/contacts') {
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: escapeHtml(getContactsMessageSafe()),
-                        parse_mode: 'HTML',
-                        reply_markup: buildTgInlineKeyboard([[{ text: '🛍 КУПИТЬ', callback_data: 'buy:', style: 'success' }]])
-                    });
-                    return;
-                }
-                if (text === '/buy') {
-                    await processRealTelegramUpdate({
-                        callback_query: {
-                            id: 'cmd_buy_' + Date.now(),
-                            from: msg.from,
-                            message: msg,
-                            data: 'buy:'
-                        }
-                    });
-                    return;
-                }
+        const rows = [];
+        state.peers.forEach((peer, peerId) => {
+          const isDirectRtc = peer.dc && peer.dc.readyState === 'open';
+          const badgeLabel = isDirectRtc ? 'Прямой P2P' : 'В сети';
+          rows.push(`
+            <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${isDirectRtc ? 'bg-sky-400' : 'bg-emerald-400'}"></span>
+                  <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(peer.callsign || peerId)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${badgeLabel}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">
+                  ${escapeHtml(ZONE_NAMES[peer.zone] || peer.zone || 'Хабаровск')} • активен недавно
+                </div>
+              </div>
+              ${
+                isDirectRtc
+                  ? `<button
+                      type="button"
+                      data-disconnect-peer="${escapeHtml(peerId)}"
+                      class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 transition cursor-pointer shrink-0"
+                    >
+                      Закрыть P2P
+                    </button>`
+                  : ''
+              }
+            </div>
+          `);
+        });
 
-                await sendRealMainMenu(chatId);
+        els.peersList.innerHTML = rows.join('');
+        els.peersList.querySelectorAll('[data-disconnect-peer]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            disconnectPeer(btn.getAttribute('data-disconnect-peer'));
+          });
+        });
+      }
+
+      function disconnectPeer(peerId) {
+        const peer = state.peers.get(peerId);
+        if (!peer) return;
+        if (peer.heartbeatTimer) clearInterval(peer.heartbeatTimer);
+        try {
+          if (peer.dc) peer.dc.close();
+          if (peer.pc) peer.pc.close();
+        } catch (_) {}
+        peer.pc = null;
+        peer.dc = null;
+        peer.transport = 'internet';
+        renderPeersList();
+      }
+
+      // --- Реальный интернет-транспорт (BroadcastChannel + HTTP/SSE Pub-Sub) ---
+      function publishInternetEnvelope(envelope) {
+        const serialized = JSON.stringify(envelope);
+
+        if (state.broadcastChannel) {
+          try {
+            state.broadcastChannel.postMessage(envelope);
+          } catch (_) {}
+        }
+
+        if (navigator.onLine) {
+          fetch(CONFIG.publicRelayEndpoint, {
+            method: 'POST',
+            body: serialized,
+            keepalive: true
+          })
+            .then((res) => {
+              if (res.ok) {
+                state.internetConnected = true;
+                updateMetrics();
+              }
+            })
+            .catch(() => {});
+        }
+      }
+
+      function announcePresenceToInternet() {
+        publishInternetEnvelope({
+          kind: 'PRESENCE',
+          senderId: state.nodeId,
+          callsign: state.callsign,
+          zone: state.zone,
+          ts: Date.now()
+        });
+      }
+
+      function initInternetTransport() {
+        if ('BroadcastChannel' in window) {
+          try {
+            state.broadcastChannel = new BroadcastChannel(CONFIG.broadcastName);
+            state.broadcastChannel.onmessage = (event) => {
+              handleInternetEnvelope(event.data);
+            };
+          } catch (_) {}
+        }
+
+        if (navigator.onLine && typeof EventSource !== 'undefined') {
+          try {
+            const sseUrl = `${CONFIG.publicRelayEndpoint}/sse`;
+            const es = new EventSource(sseUrl);
+            state.sseSource = es;
+
+            es.onopen = () => {
+              state.internetConnected = true;
+              updateMetrics();
+              announcePresenceToInternet();
+              flushOutbox();
+            };
+
+            es.onmessage = (event) => {
+              try {
+                const outer = JSON.parse(event.data);
+                const payload = outer && outer.message ? JSON.parse(outer.message) : outer;
+                handleInternetEnvelope(payload);
+              } catch (_) {}
+            };
+
+            es.onerror = () => {
+              state.internetConnected = false;
+              updateMetrics();
+            };
+          } catch (_) {}
+        }
+
+        announcePresenceToInternet();
+      }
+
+      async function handleInternetEnvelope(envelope) {
+        if (!envelope || typeof envelope !== 'object') return;
+        if (!envelope.senderId || envelope.senderId === state.nodeId) return;
+
+        if (envelope.kind === 'PRESENCE') {
+          registerPresencePeer(
+            envelope.senderId,
+            envelope.callsign,
+            envelope.zone,
+            'internet'
+          );
+          return;
+        }
+
+        if (envelope.kind === 'CHAT_MSG' && envelope.msg) {
+          registerPresencePeer(
+            envelope.senderId,
+            envelope.msg.senderCallsign,
+            envelope.msg.zone,
+            'internet'
+          );
+          await handleIncomingMeshMessage(envelope.msg, null);
+          return;
+        }
+
+        if (envelope.kind === 'REACTION' && envelope.msgId && envelope.emoji) {
+          applyReactionToMessage(envelope.msgId, envelope.emoji, envelope.senderId, false);
+        }
+      }
+
+      // --- QR-код и WebRTC ---
+      function renderQrCode(text) {
+        els.qrCanvasContainer.innerHTML = '';
+        els.qrPlaceholder.classList.add('hidden');
+
+        if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+          const canvas = document.createElement('canvas');
+          els.qrCanvasContainer.appendChild(canvas);
+          window.QRCode.toCanvas(
+            canvas,
+            text,
+            {
+              width: 224,
+              margin: 2,
+              errorCorrectionLevel: 'L',
+              color: {
+                dark: '#0f172a',
+                light: '#ffffff'
+              }
+            },
+            (err) => {
+              if (err) {
+                els.qrCanvasContainer.innerHTML = `<div class="text-xs text-amber-300 p-2 text-center">Код готов ниже (${text.length} симв.)</div>`;
+              }
             }
+          );
+        } else {
+          els.qrCanvasContainer.innerHTML = `<div class="text-xs text-amber-300 p-2 text-center">Код готов ниже (${text.length} симв.)</div>`;
         }
-<!-- ... existing code ... -->
+      }
+
+      function setHandshakeMode(mode) {
+        state.handshakeMode = mode;
+        if (mode === 'offer') {
+          els.generateQrBtn.textContent = 'Показать мой QR-код';
+          els.simpleGuideText.textContent =
+            'Покажите QR-код другому телефону. Когда он отсканирует его и покажет ответный QR — отсканируйте его в ответ.';
+        } else {
+          els.generateQrBtn.textContent = 'Показать ответный QR-код';
+          els.simpleGuideText.textContent =
+            'Код другого телефона получен! Нажмите «Показать ответный QR-код», чтобы он просканировал ваш экран.';
+        }
+      }
+
+      function resetSignalingState() {
+        if (state.currentPc && !isPeerConnectedPc(state.currentPc)) {
+          try {
+            state.currentPc.close();
+          } catch (_) {}
+        }
+        state.currentPc = null;
+        state.pendingRemoteOffer = null;
+        els.outgoingSignalText.value = '';
+        els.incomingSignalText.value = '';
+        els.qrCanvasContainer.innerHTML = '';
+        els.qrPlaceholder.classList.remove('hidden');
+        setHandshakeMode('offer');
+        showToast('Рукопожатие сброшено', 'info');
+      }
+
+      function isPeerConnectedPc(pc) {
+        let found = false;
+        state.peers.forEach((p) => {
+          if (p.pc === pc) found = true;
+        });
+        return found;
+      }
+
+      function waitForIceGathering(pc, timeoutMs = 3500) {
+        return new Promise((resolve) => {
+          if (pc.iceGatheringState === 'complete') {
+            resolve(pc.localDescription);
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            pc.removeEventListener('icegatheringstatechange', onStateChange);
+            resolve(pc.localDescription);
+          };
+          const onStateChange = () => {
+            if (pc.iceGatheringState === 'complete') finish();
+          };
+          const timer = setTimeout(finish, timeoutMs);
+          pc.addEventListener('icegatheringstatechange', onStateChange);
+        });
+      }
+
+      function attachDataChannel(pc, dc, remoteMeta = null) {
+        const tempId = (remoteMeta && remoteMeta.nodeId) || generateId('peer');
+
+        const registerOpenPeer = (helloMeta = null) => {
+          const peerId = (helloMeta && helloMeta.nodeId) || (remoteMeta && remoteMeta.nodeId) || tempId;
+          const callsign =
+            (helloMeta && helloMeta.callsign) ||
+            (remoteMeta && remoteMeta.callsign) ||
+            `Сосед-${peerId.slice(-4)}`;
+          const zone = (helloMeta && helloMeta.zone) || (remoteMeta && remoteMeta.zone) || 'KHV-CENTER';
+
+          const existing = state.peers.get(peerId);
+          if (existing && existing.heartbeatTimer) {
+            clearInterval(existing.heartbeatTimer);
+          }
+
+          const heartbeatTimer = setInterval(() => {
+            const current = state.peers.get(peerId);
+            if (!current || !current.dc || current.dc.readyState !== 'open') return;
+            try {
+              current.dc.send(
+                JSON.stringify({
+                  kind: 'PING',
+                  senderId: state.nodeId,
+                  callsign: state.callsign,
+                  zone: state.zone,
+                  ts: Date.now()
+                })
+              );
+            } catch (_) {}
+          }, CONFIG.heartbeatIntervalMs);
+
+          registerPresencePeer(peerId, callsign, zone, 'webrtc', pc, dc);
+          const registered = state.peers.get(peerId);
+          if (registered) {
+            registered.heartbeatTimer = heartbeatTimer;
+          }
+
+          flushOutbox();
+        };
+
+        dc.onopen = () => {
+          registerOpenPeer(remoteMeta);
+          try {
+            dc.send(
+              JSON.stringify({
+                kind: 'HELLO',
+                senderId: state.nodeId,
+                callsign: state.callsign,
+                zone: state.zone,
+                ts: Date.now()
+              })
+            );
+          } catch (_) {}
+          showToast(`Прямой P2P-канал открыт: ${(remoteMeta && remoteMeta.callsign) || 'Устройство рядом'}`, 'success');
+          setHandshakeMode('offer');
+        };
+
+        dc.onmessage = async (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            if (!payload || typeof payload !== 'object') return;
+
+            if (payload.kind === 'HELLO') {
+              registerOpenPeer({
+                nodeId: payload.senderId,
+                callsign: payload.callsign,
+                zone: payload.zone
+              });
+              return;
+            }
+
+            if (payload.kind === 'PING') {
+              registerPresencePeer(payload.senderId, payload.callsign, payload.zone, 'webrtc', pc, dc);
+              if (dc.readyState === 'open') {
+                dc.send(
+                  JSON.stringify({
+                    kind: 'PONG',
+                    senderId: state.nodeId,
+                    ts: Date.now()
+                  })
+                );
+              }
+              return;
+            }
+
+            if (payload.kind === 'PONG') {
+              const peer = state.peers.get(payload.senderId);
+              if (peer) peer.lastSeen = Date.now();
+              return;
+            }
+
+            if (payload.kind === 'ACK' && payload.ackId) {
+              await removeOutboxItem(payload.ackId);
+              return;
+            }
+
+            if (payload.kind === 'MESH_MSG' && payload.msg) {
+              await handleIncomingMeshMessage(payload.msg, payload.senderId || null);
+              return;
+            }
+
+            if (payload.kind === 'REACTION' && payload.msgId && payload.emoji) {
+              applyReactionToMessage(payload.msgId, payload.emoji, payload.senderId, false);
+            }
+          } catch (_) {}
+        };
+
+        dc.onclose = () => {
+          state.peers.forEach((p, id) => {
+            if (p.dc === dc) {
+              if (p.heartbeatTimer) clearInterval(p.heartbeatTimer);
+              p.dc = null;
+              p.pc = null;
+              p.transport = 'internet';
+            }
+          });
+          renderPeersList();
+        };
+      }
+
+      function createPeerConnection(isInitiator, remoteMeta = null) {
+        const pc = new RTCPeerConnection(CONFIG.rtcConfig);
+        state.currentPc = pc;
+
+        if (isInitiator) {
+          const dc = pc.createDataChannel(CONFIG.channelLabel, { ordered: true });
+          attachDataChannel(pc, dc, remoteMeta);
+        } else {
+          pc.ondatachannel = (event) => {
+            attachDataChannel(pc, event.channel, remoteMeta);
+          };
+        }
+
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+            state.peers.forEach((p) => {
+              if (p.pc === pc) {
+                if (p.heartbeatTimer) clearInterval(p.heartbeatTimer);
+                p.pc = null;
+                p.dc = null;
+                p.transport = 'internet';
+              }
+            });
+            renderPeersList();
+          }
+        };
+
+        return pc;
+      }
+
+      async function handleGenerateSignalQr() {
+        try {
+          if (state.handshakeMode === 'offer') {
+            els.generateQrBtn.disabled = true;
+            els.generateQrBtn.textContent = 'Создаём QR...';
+
+            const pc = createPeerConnection(true);
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            const desc = await waitForIceGathering(pc);
+
+            const encoded = encodeSignalPayload({
+              role: 'offer',
+              nodeId: state.nodeId,
+              callsign: state.callsign,
+              zone: state.zone,
+              type: desc.type,
+              sdp: desc.sdp
+            });
+
+            els.outgoingSignalText.value = encoded;
+            renderQrCode(encoded);
+            showToast('QR-код готов. Пусть собеседник отсканирует его.', 'info');
+          } else {
+            if (!state.pendingRemoteOffer || !state.pendingRemoteOffer.sdp) {
+              showToast('Сначала просканируйте QR-код соседа', 'warn');
+              return;
+            }
+
+            els.generateQrBtn.disabled = true;
+            els.generateQrBtn.textContent = 'Создаём ответ...';
+
+            const pc = createPeerConnection(false, state.pendingRemoteOffer);
+            await pc.setRemoteDescription(
+              new RTCSessionDescription({
+                type: state.pendingRemoteOffer.type || 'offer',
+                sdp: state.pendingRemoteOffer.sdp
+              })
+            );
+
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            const desc = await waitForIceGathering(pc);
+
+            const encoded = encodeSignalPayload({
+              role: 'answer',
+              nodeId: state.nodeId,
+              callsign: state.callsign,
+              zone: state.zone,
+              type: desc.type,
+              sdp: desc.sdp
+            });
+
+            els.outgoingSignalText.value = encoded;
+            renderQrCode(encoded);
+            showToast('Ответный QR готов. Пусть первый телефон отсканирует его.', 'success');
+          }
+        } catch (err) {
+          showToast(`Ошибка создания QR: ${err.message || err}`, 'error');
+        } finally {
+          els.generateQrBtn.disabled = false;
+          setHandshakeMode(state.handshakeMode);
+        }
+      }
+
+      async function applyIncomingSignal(rawText) {
+        try {
+          const parsed = decodeSignalPayload(rawText);
+
+          if (parsed.nodeId === state.nodeId) {
+            showToast('Это ваш собственный код', 'warn');
+            return;
+          }
+
+          if (parsed.role === 'offer') {
+            state.pendingRemoteOffer = parsed;
+            setHandshakeMode('answer');
+            els.incomingSignalText.value = '';
+            showToast(
+              `Код от «${parsed.callsign || 'соседа'}» принят. Нажмите «Показать ответный QR-код».`,
+              'success'
+            );
+            return;
+          }
+
+          if (parsed.role === 'answer') {
+            if (!state.currentPc) {
+              showToast('Сначала нажмите «Показать мой QR-код»', 'warn');
+              return;
+            }
+            await state.currentPc.setRemoteDescription(
+              new RTCSessionDescription({
+                type: parsed.type || 'answer',
+                sdp: parsed.sdp
+              })
+            );
+            els.incomingSignalText.value = '';
+            showToast(`Устанавливаем прямой P2P-канал с «${parsed.callsign || 'соседом'}»...`, 'success');
+            return;
+          }
+
+          showToast('Неизвестный тип сигнала', 'warn');
+        } catch (err) {
+          showToast(`Не удалось применить код: ${err.message || err}`, 'error');
+        }
+      }
+
+      // --- Сканер QR с камеры ---
+      async function startCameraScanner() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Камера недоступна в этом браузере. Используйте ручной код ниже.', 'warn');
+          return;
+        }
+
+        try {
+          stopCameraScanner();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+
+          state.cameraStream = stream;
+          els.qrVideo.srcObject = stream;
+          els.cameraPanel.classList.remove('hidden');
+          els.cameraStatus.textContent = 'Наведите камеру на QR-код...';
+          await els.qrVideo.play();
+
+          const scanLoop = () => {
+            if (!state.cameraStream) return;
+            if (els.qrVideo.readyState === els.qrVideo.HAVE_ENOUGH_DATA) {
+              const width = els.qrVideo.videoWidth;
+              const height = els.qrVideo.videoHeight;
+              if (width > 0 && height > 0) {
+                els.qrScanCanvas.width = width;
+                els.qrScanCanvas.height = height;
+                const ctx = els.qrScanCanvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(els.qrVideo, 0, 0, width, height);
+                const imgData = ctx.getImageData(0, 0, width, height);
+
+                if (typeof jsQR === 'function') {
+                  const code = jsQR(imgData.data, width, height, {
+                    inversionAttempts: 'attemptBoth'
+                  });
+                  if (code && code.data) {
+                    const now = Date.now();
+                    if (code.data !== state.lastScannedPayload || now - state.lastScannedAt > 2500) {
+                      state.lastScannedPayload = code.data;
+                      state.lastScannedAt = now;
+                      els.incomingSignalText.value = code.data;
+                      els.cameraStatus.textContent = 'QR-код распознан! Применяем...';
+                      stopCameraScanner();
+                      applyIncomingSignal(code.data);
+                      return;
+                    }
+                  }
+                }
+              }
+            }
+            state.scanRafId = requestAnimationFrame(scanLoop);
+          };
+
+          state.scanRafId = requestAnimationFrame(scanLoop);
+        } catch (err) {
+          showToast(`Не удалось открыть камеру: ${err.message || err}`, 'error');
+        }
+      }
+
+      function stopCameraScanner() {
+        if (state.scanRafId) {
+          cancelAnimationFrame(state.scanRafId);
+          state.scanRafId = null;
+        }
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+        els.qrVideo.srcObject = null;
+        els.cameraPanel.classList.add('hidden');
+      }
+
+      // --- Отправка, реакции, ответы и очередь outbox ---
+      function createMeshMessage(body, type = 'CHAT', customTtl = null, targetZone = null) {
+        const selectedTtl = Number(els.ttlSelect.value) || 6;
+        const ttl = customTtl !== null ? customTtl : selectedTtl;
+
+        return {
+          v: 2,
+          id: generateId('msg'),
+          type,
+          senderId: state.nodeId,
+          senderCallsign: state.callsign,
+          zone: targetZone || state.zone,
+          ts: Date.now(),
+          ttl,
+          hop: 0,
+          replyTo: state.replyTo ? { ...state.replyTo } : null,
+          reactions: {},
+          body
+        };
+      }
+
+      function sendToPeersAndInternet(msg, excludePeerId = null) {
+        let directDelivered = 0;
+        const rtcEnvelope = JSON.stringify({
+          kind: 'MESH_MSG',
+          senderId: state.nodeId,
+          msg
+        });
+
+        state.peers.forEach((peer, peerId) => {
+          if (excludePeerId && peerId === excludePeerId) return;
+          if (peer.dc && peer.dc.readyState === 'open') {
+            try {
+              peer.dc.send(rtcEnvelope);
+              directDelivered++;
+            } catch (_) {}
+          }
+        });
+
+        publishInternetEnvelope({
+          kind: 'CHAT_MSG',
+          senderId: state.nodeId,
+          msg
+        });
+
+        return directDelivered > 0 ? directDelivered : navigator.onLine ? 1 : 0;
+      }
+
+      function sendAckToPeer(peerId, ackId) {
+        if (!peerId) return;
+        const peer = state.peers.get(peerId);
+        if (peer && peer.dc && peer.dc.readyState === 'open') {
+          try {
+            peer.dc.send(
+              JSON.stringify({
+                kind: 'ACK',
+                senderId: state.nodeId,
+                ackId,
+                ts: Date.now()
+              })
+            );
+          } catch (_) {}
+        }
+      }
+
+      async function flushOutbox() {
+        if (state.outbox.size === 0) return;
+
+        const now = Date.now();
+        const entries = Array.from(state.outbox.values()).sort((a, b) => {
+          const prio = (t) => (t === 'SOS' ? 0 : t === 'SAFE' ? 1 : 2);
+          return prio(a.msg.type) - prio(b.msg.type);
+        });
+
+        let sentAny = 0;
+        for (const entry of entries) {
+          if (entry.nextRetryAt > now) continue;
+          const sentCount = sendToPeersAndInternet(entry.msg, null);
+          if (sentCount > 0) {
+            sentAny++;
+            entry.attempts += 1;
+            if (entry.msg.type === 'SOS' && entry.attempts < CONFIG.maxRetriesCritical) {
+              entry.nextRetryAt = now + CONFIG.retryIntervalMs;
+              await upsertOutboxItem(entry);
+            } else {
+              await removeOutboxItem(entry.msg.id);
+            }
+          }
+        }
+
+        if (sentAny > 0) {
+          showToast(`Синхронизировано из очереди: ${sentAny}`, 'success');
+        }
+      }
+
+      async function handleIncomingMeshMessage(incomingMsg, fromPeerId = null) {
+        if (!incomingMsg || !incomingMsg.id) return;
+
+        if (fromPeerId) {
+          sendAckToPeer(fromPeerId, incomingMsg.id);
+        }
+
+        if (state.seenIds.has(incomingMsg.id)) {
+          return;
+        }
+        state.seenIds.add(incomingMsg.id);
+
+        if (incomingMsg.senderId === state.nodeId) {
+          await removeOutboxItem(incomingMsg.id);
+          return;
+        }
+
+        const normalizedMsg = {
+          ...incomingMsg,
+          reactions: incomingMsg.reactions && typeof incomingMsg.reactions === 'object' ? incomingMsg.reactions : {}
+        };
+        state.messagesById.set(normalizedMsg.id, normalizedMsg);
+        await saveMessageToDb(normalizedMsg);
+        renderFeed();
+
+        if (normalizedMsg.type === 'SOS') {
+          showToast(`Важное оповещение от «${normalizedMsg.senderCallsign || 'участника'}»: ${normalizedMsg.body}`, 'error');
+        }
+      }
+
+      async function applyReactionToMessage(msgId, emoji, actorId, broadcast = true) {
+        const msg = state.messagesById.get(msgId);
+        if (!msg) return;
+        if (!msg.reactions || typeof msg.reactions !== 'object') {
+          msg.reactions = {};
+        }
+        const list = Array.isArray(msg.reactions[emoji]) ? msg.reactions[emoji] : [];
+        if (!list.includes(actorId)) {
+          list.push(actorId);
+        } else if (actorId === state.nodeId) {
+          const idx = list.indexOf(actorId);
+          list.splice(idx, 1);
+        }
+        msg.reactions[emoji] = list;
+        state.messagesById.set(msgId, msg);
+        await saveMessageToDb(msg);
+        renderFeed();
+
+        if (broadcast) {
+          const payload = {
+            kind: 'REACTION',
+            senderId: state.nodeId,
+            msgId,
+            emoji,
+            ts: Date.now()
+          };
+          publishInternetEnvelope(payload);
+          state.peers.forEach((peer) => {
+            if (peer.dc && peer.dc.readyState === 'open') {
+              try {
+                peer.dc.send(JSON.stringify(payload));
+              } catch (_) {}
+            }
+          });
+        }
+      }
+
+      function matchesCurrentFilters(msg) {
+        if (state.activeFilter !== 'ALL' && msg.zone !== state.activeFilter) {
+          return false;
+        }
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          const haystack = `${msg.senderCallsign || ''} ${msg.body || ''} ${ZONE_NAMES[msg.zone] || msg.zone || ''}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      }
+
+      function renderFeed() {
+        const allSorted = Array.from(state.messagesById.values()).sort((a, b) => a.ts - b.ts);
+        state.totalMessages = allSorted.length;
+        updateMetrics();
+
+        const filtered = allSorted.filter(matchesCurrentFilters);
+        els.messagesFeed.innerHTML = '';
+
+        if (filtered.length === 0) {
+          els.emptyFeedState.classList.remove('hidden');
+          els.messagesFeed.appendChild(els.emptyFeedState);
+          return;
+        }
+
+        els.emptyFeedState.classList.add('hidden');
+
+        const styles = {
+          SOS: 'bg-rose-950/60 border-rose-500/50 text-rose-100',
+          SAFE: 'bg-emerald-950/45 border-emerald-500/40 text-emerald-100',
+          BEACON: 'bg-amber-950/40 border-amber-500/40 text-amber-100',
+          CHAT: 'bg-slate-900 border-slate-800 text-slate-100'
+        };
+
+        const badges = {
+          SOS: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">СРОЧНО</span>',
+          SAFE: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">НА МЕСТЕ</span>',
+          BEACON: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white">ОНЛАЙН</span>',
+          CHAT: ''
+        };
+
+        const emojis = ['👍', '❤️', '🔥'];
+
+        filtered.forEach((msg) => {
+          const row = document.createElement('div');
+          row.className = `border rounded-xl p-3 space-y-2 ${styles[msg.type] || styles.CHAT}`;
+
+          const replyHtml = msg.replyTo
+            ? `<div class="bg-slate-950/70 border-l-2 border-sky-400 rounded px-2.5 py-1 text-[11px] text-slate-300 truncate">
+                Ответ <span class="font-semibold text-sky-300">${escapeHtml(msg.replyTo.senderCallsign || '')}</span>: ${escapeHtml(msg.replyTo.body || '')}
+              </div>`
+            : '';
+
+          const reactionButtons = emojis
+            .map((em) => {
+              const count = msg.reactions && Array.isArray(msg.reactions[em]) ? msg.reactions[em].length : 0;
+              const active = msg.reactions && Array.isArray(msg.reactions[em]) && msg.reactions[em].includes(state.nodeId);
+              return `
+                <button
+                  type="button"
+                  data-react-msg="${escapeHtml(msg.id)}"
+                  data-react-emoji="${em}"
+                  class="px-2 py-0.5 rounded-lg text-[11px] border transition cursor-pointer ${
+                    active
+                      ? 'bg-sky-600/30 border-sky-400/60 text-white'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:bg-slate-800'
+                  }"
+                >
+                  ${em}${count > 0 ? ` ${count}` : ''}
+                </button>
+              `;
+            })
+            .join('');
+
+          row.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 font-semibold">
+                <span>${escapeHtml(msg.senderCallsign || msg.senderId || 'Участник')}</span>
+                <span class="text-slate-400 font-normal">• ${escapeHtml(ZONE_NAMES[msg.zone] || msg.zone || 'Хабаровск')}</span>
+                ${badges[msg.type] || ''}
+              </div>
+              <div class="flex items-center gap-2 font-mono text-slate-400">
+                <span>${escapeHtml(formatTime(msg.ts))}</span>
+              </div>
+            </div>
+            ${replyHtml}
+            <p class="text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(msg.body)}</p>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${reactionButtons}
+              </div>
+              <button
+                type="button"
+                data-reply-msg="${escapeHtml(msg.id)}"
+                class="text-[11px] text-sky-400 hover:text-sky-300 font-medium cursor-pointer"
+              >
+                Ответить
+              </button>
+            </div>
+          `;
+
+          els.messagesFeed.appendChild(row);
+        });
+
+        els.messagesFeed.querySelectorAll('[data-react-msg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyReactionToMessage(
+              btn.getAttribute('data-react-msg'),
+              btn.getAttribute('data-react-emoji'),
+              state.nodeId,
+              true
+            );
+          });
+        });
+
+        els.messagesFeed.querySelectorAll('[data-reply-msg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.messagesById.get(btn.getAttribute('data-reply-msg'));
+            if (target) setReplyTarget(target);
+          });
+        });
+
+        els.messagesFeed.scrollTop = els.messagesFeed.scrollHeight;
+      }
+
+      async function sendOutgoingMessage(text, type = 'CHAT', customTtl = null, targetZone = null) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+
+        const msg = createMeshMessage(clean, type, customTtl, targetZone);
+        state.seenIds.add(msg.id);
+        state.lastSentMessage = msg;
+        state.messagesById.set(msg.id, msg);
+        clearReplyTarget();
+
+        await saveMessageToDb(msg);
+        renderFeed();
+
+        const deliveredCount = sendToPeersAndInternet(msg, null);
+        if (deliveredCount > 0) {
+          if (type === 'SOS') {
+            await upsertOutboxItem({
+              msg,
+              attempts: 1,
+              nextRetryAt: Date.now() + CONFIG.retryIntervalMs
+            });
+          }
+          showToast('Сообщение отправлено в сеть', 'success');
+        } else {
+          await upsertOutboxItem({
+            msg,
+            attempts: 0,
+            nextRetryAt: Date.now()
+          });
+          showToast('Сохранено в очередь — отправится при появлении сети', 'warn');
+        }
+      }
+
+      function triggerSosWithLocation() {
+        const prefix = `Срочно! Район: ${ZONE_NAMES[state.zone] || state.zone}, имя: ${state.callsign}.`;
+        if (!navigator.geolocation) {
+          sendOutgoingMessage(prefix, 'SOS', 9);
+          return;
+        }
+
+        showToast('Определяем координаты...', 'info');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(5);
+            const lon = pos.coords.longitude.toFixed(5);
+            const acc = Math.round(pos.coords.accuracy || 0);
+            sendOutgoingMessage(`${prefix} Координаты: ${lat}, ${lon} (±${acc} м)`, 'SOS', 9);
+          },
+          () => {
+            sendOutgoingMessage(`${prefix} (координаты недоступны)`, 'SOS', 9);
+          },
+          { enableHighAccuracy: true, timeout: 4500, maximumAge: 15000 }
+        );
+      }
+
+      // --- Быстрые действия в ленте ---
+      function sendQuickAmurGreeting() {
+        sendOutgoingMessage(`Привет с Набережной Амура от ${state.callsign}!`, 'CHAT', 6, 'KHV-AMUR');
+      }
+
+      function checkDuplicateProtection() {
+        if (!state.lastSentMessage) {
+          showToast('Сначала отправьте любое сообщение', 'info');
+          return;
+        }
+        const before = state.totalMessages;
+        handleIncomingMeshMessage({ ...state.lastSentMessage }, null);
+        if (state.totalMessages === before) {
+          showToast('Дубликат успешно отклонён системой дедупликации', 'success');
+        }
+      }
+
+      function syncQueueNow() {
+        if (state.outbox.size === 0) {
+          announcePresenceToInternet();
+          showToast('Очередь пуста, статус в сети обновлён', 'info');
+          return;
+        }
+        flushOutbox();
+      }
+
+      // --- События UI ---
+      function bindEvents() {
+        els.saveProfileBtn.addEventListener('click', saveProfile);
+        els.callsignInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveProfile();
+          }
+        });
+
+        els.channelTabs.querySelectorAll('.channel-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setActiveChannelFilter(btn.getAttribute('data-channel'));
+          });
+        });
+
+        els.searchInput.addEventListener('input', () => {
+          state.searchQuery = (els.searchInput.value || '').trim();
+          renderFeed();
+        });
+
+        els.cancelReplyBtn.addEventListener('click', clearReplyTarget);
+
+        els.resetSignalingBtn.addEventListener('click', resetSignalingState);
+        els.generateQrBtn.addEventListener('click', handleGenerateSignalQr);
+        els.toggleCameraBtn.addEventListener('click', startCameraScanner);
+        els.stopCameraBtn.addEventListener('click', stopCameraScanner);
+
+        els.copyOutgoingBtn.addEventListener('click', () => {
+          if (!els.outgoingSignalText.value) {
+            showToast('Сначала создайте QR-код', 'warn');
+            return;
+          }
+          els.outgoingSignalText.select();
+          try {
+            document.execCommand('copy');
+            showToast('Код скопирован', 'success');
+          } catch (_) {
+            showToast('Выделите и скопируйте текст вручную', 'info');
+          }
+        });
+
+        els.applySignalBtn.addEventListener('click', () => {
+          applyIncomingSignal(els.incomingSignalText.value);
+        });
+
+        els.flushOutboxBtn.addEventListener('click', () => {
+          if (state.outbox.size === 0) {
+            showToast('Очередь неотправленных сообщений пуста', 'info');
+            return;
+          }
+          flushOutbox();
+        });
+
+        els.clearHistoryBtn.addEventListener('click', async () => {
+          await clearAllMessages();
+          renderFeed();
+          showToast('Локальный кэш и очередь очищены', 'info');
+        });
+
+        els.sosBtn.addEventListener('click', triggerSosWithLocation);
+        els.safeBtn.addEventListener('click', () => {
+          sendOutgoingMessage(`Я на месте (${ZONE_NAMES[state.zone] || state.zone}).`, 'SAFE', 6);
+        });
+        els.beaconBtn.addEventListener('click', () => {
+          sendOutgoingMessage(`В сети (${state.callsign}, ${ZONE_NAMES[state.zone] || state.zone}).`, 'BEACON', 4);
+        });
+
+        els.messageForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = els.messageInput.value;
+          if (!val.trim()) return;
+          els.messageInput.value = '';
+          const targetChannel = state.activeFilter !== 'ALL' ? state.activeFilter : state.zone;
+          sendOutgoingMessage(val, 'CHAT', null, targetChannel);
+        });
+
+        els.simRelaySosBtn.addEventListener('click', sendQuickAmurGreeting);
+        els.simDuplicateBtn.addEventListener('click', checkDuplicateProtection);
+        els.simBridgeBurstBtn.addEventListener('click', syncQueueNow);
+
+        window.addEventListener('online', () => {
+          announcePresenceToInternet();
+          flushOutbox();
+          updateMetrics();
+        });
+
+        window.addEventListener('offline', () => {
+          state.internetConnected = false;
+          updateMetrics();
+        });
+
+        setInterval(() => {
+          announcePresenceToInternet();
+          pruneStalePresence();
+          flushOutbox();
+        }, CONFIG.retryIntervalMs);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            stopCameraScanner();
+          } else {
+            announcePresenceToInternet();
+          }
+        });
+
+        window.addEventListener('beforeunload', () => {
+          stopCameraScanner();
+          if (state.sseSource) {
+            try {
+              state.sseSource.close();
+            } catch (_) {}
+          }
+        });
+      }
+
+      // --- Инициализация ---
+      async function init() {
+        initProfile();
+        setHandshakeMode('offer');
+        renderPeersList();
+        bindEvents();
+
+        try {
+          state.db = await openDatabase();
+          const savedMessages = await loadPersistedState();
+          savedMessages.forEach((m) => {
+            state.messagesById.set(m.id, m);
+          });
+          renderFeed();
+        } catch (_) {
+          renderFeed();
+        }
+
+        initInternetTransport();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
