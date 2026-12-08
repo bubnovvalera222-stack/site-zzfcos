@@ -290,7 +290,22 @@
             <div id="tab-settings" class="crm-tab-content hidden bg-slate-900 border border-slate-800 rounded-2xl p-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Настройка раздела КОНТАКТЫ и Приветствия -->
-                            <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-address-book text-emerald-400"></i> Контент бота и Контакты
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Приветственное сообщение (/start)</label>
+                            <textarea id="cfg-welcome" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-sky-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Текст раздела «КОНТАКТЫ»</label>
+                            <textarea id="cfg-contacts" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-sky-500"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Мин. время поиска карты (сек)</label>
                                 <input type="number" id="cfg-min-wait" min="2" max="115" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
@@ -525,58 +540,6 @@
             restartBotSession();
             showToast('База данных полностью обнулена. Все показатели сброшены в 0.', 'info');
         }
-            ]
-        };
-
-        let state = loadState();
-
-        // Состояние сессии локального симулятора бота
-        let simSession = {
-            userId: '849201',
-            username: '@alex_buyer',
-            step: 'main_menu', // main_menu | select_city | select_product | select_district | select_payment | searching_requisites | waiting_receipt
-            selectedCity: null,
-            selectedProduct: null,
-            selectedDistrict: null,
-            currentOrderId: null,
-            searchTimerId: null,
-            searchCountdownId: null
-        };
-
-        // Состояние реального Telegram Long Polling
-        let pollingActive = false;
-        let lastUpdateId = 0;
-        let realBotSessions = {}; // Хранилище сессий для реальных пользователей Telegram по chat_id
-
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return JSON.parse(saved);
-                }
-            } catch (e) {
-                console.error('Ошибка чтения localStorage:', e);
-            }
-            return JSON.parse(JSON.stringify(defaultState));
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('Ошибка сохранения localStorage:', e);
-            }
-            updateDashboardStats();
-        }
-
-        function resetDemoData() {
-            localStorage.removeItem(STORAGE_KEY);
-            state = JSON.parse(JSON.stringify(defaultState));
-            saveState();
-            renderAllCRM();
-            restartBotSession();
-            showToast('Демо-данные сброшены к заводским настройкам', 'info');
-        }
 
         /**
          * ============================================================================
@@ -675,26 +638,6 @@
                 clearInterval(simSession.searchCountdownId);
                 simSession.searchCountdownId = null;
             }
-        }
-
-        function restartBotSession() {
-            clearBotTimers();
-            simSession.step = 'main_menu';
-            simSession.selectedCity = null;
-            simSession.selectedProduct = null;
-            simSession.selectedDistrict = null;
-            simSession.currentOrderId = null;
-
-            document.getElementById('tg-chat-messages').innerHTML = '';
-            document.getElementById('receipt-upload-bar').classList.add('hidden');
-            updateSimStepLabel('Главное меню');
-
-            sendBotMessage(state.settings.welcomeText, [
-                [
-                    { text: '🛍 КУПИТЬ', action: 'menu_buy' },
-                    { text: '📞 КОНТАКТЫ', action: 'menu_contacts' }
-                ]
-            ]);
         }
 
         function updateSimStepLabel(text) {
@@ -1292,38 +1235,6 @@
                     reply_markup: buildTgInlineKeyboard([
                         [{ text: '📞 КОНТАКТЫ', callback_data: 'contacts:', style: 'primary' }]
                     ])
-                });
-            }
-        }
-
-        function rejectOrder(orderId) {
-            const order = state.orders.find(o => o.id === orderId);
-            if (!order) return;
-
-            order.status = 'rejected';
-            saveState();
-            renderAllCRM();
-            closeOrderModal();
-            showToast(`Заявка #${order.id} отклонена.`, 'error');
-
-            if (order.userId === simSession.userId) {
-                sendBotMessage(
-                    `❌ <b>Оплата по заявке #${order.id} не подтверждена.</b>\n\n` +
-                    `Чек не прошел проверку или средства не поступили на счет. Если произошла ошибка, свяжитесь с поддержкой в разделе «КОНТАКТЫ».`,
-                    [
-                        [
-                            { text: '📞 КОНТАКТЫ', action: 'menu_contacts' },
-                            { text: '🏠 В меню', action: 'back_main' }
-                        ]
-                    ]
-                );
-            }
-
-            if (pollingActive && order.realChatId) {
-                tgApiCall('sendMessage', {
-                    chat_id: order.realChatId,
-                    text: `❌ *Оплата по заявке #${order.id} отклонена.*\nОбратитесь в поддержку через раздел «КОНТАКТЫ».`,
-                    parse_mode: 'Markdown'
                 });
             }
         }
@@ -2140,235 +2051,6 @@
                 }
 
                 await sendRealMainMenu(chatId);
-            }
-        }
-
-        async function toggleRealTelegramBot() {
-            const tokenInput = document.getElementById('cfg-bot-token').value.trim();
-            const btn = document.getElementById('btn-toggle-polling');
-            const dot = document.getElementById('api-status-dot');
-            const statusText = document.getElementById('api-status-text');
-
-            if (pollingActive) {
-                pollingActive = false;
-                btn.innerHTML = '<i class="fa-solid fa-play"></i> Запустить реального бота';
-                btn.classList.replace('bg-rose-600', 'bg-sky-600');
-                dot.classList.replace('bg-emerald-400', 'bg-slate-500');
-                statusText.textContent = 'Симулятор (Локально)';
-                showToast('Опрос реального Telegram API остановлен', 'info');
-                return;
-            }
-
-            if (!tokenInput) {
-                showToast('Введите токен бота от @BotFather!', 'error');
-                return;
-            }
-
-            state.settings.botToken = tokenInput;
-            saveState();
-
-            const me = await tgApiCall('getMe');
-            if (!me || !me.ok) {
-                showToast('Неверный токен бота или ошибка соединения с api.telegram.org', 'error');
-                return;
-            }
-
-            pollingActive = true;
-            btn.innerHTML = '<i class="fa-solid fa-stop"></i> Остановить реального бота';
-            btn.classList.replace('bg-sky-600', 'bg-rose-600');
-            dot.classList.replace('bg-slate-500', 'bg-emerald-400');
-            statusText.textContent = `Live: @${me.result.username}`;
-            showToast(`Бот @${me.result.username} подключен и слушает сообщения!`, 'success');
-
-            pollTelegramUpdates();
-        }
-
-        async function pollTelegramUpdates() {
-            if (!pollingActive) return;
-
-            const data = await tgApiCall('getUpdates', {
-                offset: lastUpdateId + 1,
-                timeout: 15
-            });
-
-            if (data && data.ok && Array.isArray(data.result)) {
-                for (const update of data.result) {
-                    lastUpdateId = update.update_id;
-                    await processRealTelegramUpdate(update);
-                }
-            }
-
-            if (pollingActive) {
-                setTimeout(pollTelegramUpdates, 500);
-            }
-        }
-
-        async function processRealTelegramUpdate(update) {
-            // Обработка нажатий кнопок в реальном Telegram
-            if (update.callback_query) {
-                const cb = update.callback_query;
-                const chatId = cb.message.chat.id;
-                const username = cb.from.username ? `@${cb.from.username}` : cb.from.first_name;
-                const [action, payload] = cb.data.split(':');
-
-                await tgApiCall('answerCallbackQuery', { callback_query_id: cb.id });
-                if (!realBotSessions[chatId]) realBotSessions[chatId] = { username };
-
-                const sess = realBotSessions[chatId];
-
-                if (action === 'buy') {
-                    const kb = state.cities.map(c => ([{ text: `🏙 ${c.name}`, callback_data: `city:${c.id}` }]));
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: '📍 *Шаг 1 из 4. Выберите ваш город:*',
-                        parse_mode: 'Markdown',
-                        reply_markup: { inline_keyboard: kb }
-                    });
-                } else if (action === 'contacts') {
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: state.settings.contactsText,
-                        reply_markup: { inline_keyboard: [[{ text: '🛍 КУПИТЬ', callback_data: 'buy:' }]] }
-                    });
-                } else if (action === 'city') {
-                    const city = state.cities.find(c => c.id === payload);
-                    if (!city) return;
-                    sess.city = city;
-                    const kb = state.products.filter(p => p.active && p.stock > 0).map(p => ([{
-                        text: `${p.name} — ${p.price} ₽`,
-                        callback_data: `prod:${p.id}`
-                    }]));
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: `🏙 Город: *${city.name}*\n\n📦 *Шаг 2 из 4. Выберите товар:*`,
-                        parse_mode: 'Markdown',
-                        reply_markup: { inline_keyboard: kb }
-                    });
-                } else if (action === 'prod') {
-                    const prod = state.products.find(p => p.id === payload);
-                    if (!prod || !sess.city) return;
-                    sess.product = prod;
-                    const kb = sess.city.districts.map((d, idx) => ([{
-                        text: `📍 ${d}`,
-                        callback_data: `dist:${idx}`
-                    }]));
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: `📦 Товар: *${prod.name}* (${prod.price} ₽)\n\n🗺 *Шаг 3 из 4. Выберите район:*`,
-                        parse_mode: 'Markdown',
-                        reply_markup: { inline_keyboard: kb }
-                    });
-                } else if (action === 'dist') {
-                    const distName = sess.city?.districts[parseInt(payload)];
-                    if (!distName) return;
-                    sess.district = distName;
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: `💳 *Шаг 4 из 4. Выберите способ оплаты:*\nК оплате: *${sess.product.price} ₽*`,
-                        parse_mode: 'Markdown',
-                        reply_markup: {
-                            inline_keyboard: [
-                                [{ text: '⚡ СБП', callback_data: 'sbp:' }],
-                                [{ text: '💳 С карты на карту РФ', callback_data: 'card_rf:' }]
-                            ]
-                        }
-                    });
-                } else if (action === 'sbp') {
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: '🚫 *Оплата через СБП временно недоступна!*\nПожалуйста, выберите перевод с карты на карту РФ.',
-                        parse_mode: 'Markdown',
-                        reply_markup: {
-                            inline_keyboard: [[{ text: '💳 С карты на карту РФ', callback_data: 'card_rf:' }]]
-                        }
-                    });
-                } else if (action === 'card_rf') {
-                    if (!sess.product || !sess.city) return;
-                    const minS = parseInt(state.settings.minWaitSec) || 5;
-                    const maxS = parseInt(state.settings.maxWaitSec) || 15;
-                    const waitMs = (Math.floor(Math.random() * (maxS - minS + 1)) + minS) * 1000;
-
-                    await tgApiCall('sendMessage', {
-                        chat_id: chatId,
-                        text: '⏳ *Идет подбор свободных реквизитов РФ...*\nПожалуйста, подождите (до 2 минут).'
-                    });
-
-                    setTimeout(async () => {
-                        const card = pickAvailableCard(sess.product.price);
-                        if (!card) {
-                            await tgApiCall('sendMessage', { chat_id: chatId, text: '⚠️ Нет свободных реквизитов. Попробуйте позже.' });
-                            return;
-                        }
-                        const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
-                        state.orders.unshift({
-                            id: orderId,
-                            createdAt: new Date().toISOString(),
-                            userId: String(chatId),
-                            realChatId: chatId,
-                            username: sess.username,
-                            city: sess.city.name,
-                            district: sess.district,
-                            productId: sess.product.id,
-                            productName: sess.product.name,
-                            amount: sess.product.price,
-                            paymentMethod: 'Карта РФ',
-                            cardId: card.id,
-                            cardInfo: `${card.bank} • ${card.number} (${card.holder})`,
-                            status: 'waiting_payment',
-                            receiptName: null,
-                            receiptPreview: null
-                        });
-                        sess.currentOrderId = orderId;
-                        saveState();
-                        renderOrders();
-                        showToast(`Реальный заказ #${orderId} из Telegram!`, 'info');
-
-                        await tgApiCall('sendMessage', {
-                            chat_id: chatId,
-                            text: `✅ *Реквизиты выданы (Заявка #${orderId}):*\n\n🏦 Банк: *${card.bank}*\n💳 Карта: \`${card.number}\`\n👤 Получатель: *${card.holder}*\n💰 Сумма: *${sess.product.price} ₽*\n\n📸 Отправьте фото или файл чека в ответ на это сообщение!`,
-                            parse_mode: 'Markdown'
-                        });
-                    }, waitMs);
-                }
-            }
-
-            // Обработка сообщений и фото чеков от реальных пользователей
-            if (update.message) {
-                const msg = update.message;
-                const chatId = msg.chat.id;
-                const username = msg.from.username ? `@${msg.from.username}` : msg.from.first_name;
-                if (!realBotSessions[chatId]) realBotSessions[chatId] = { username };
-                const sess = realBotSessions[chatId];
-
-                if ((msg.photo || msg.document) && sess.currentOrderId) {
-                    const order = state.orders.find(o => o.id === sess.currentOrderId);
-                    if (order) {
-                        order.status = 'checking';
-                        order.receiptName = msg.document ? msg.document.file_name : 'telegram_photo_receipt.jpg';
-                        saveState();
-                        renderOrders();
-                        showToast(`🔔 Реальный клиент прислал чек по #${order.id}!`, 'warning');
-
-                        await tgApiCall('sendMessage', {
-                            chat_id: chatId,
-                            text: `📩 *Чек по заявке #${order.id} принят!*\nОжидайте подтверждения от оператора.`,
-                            parse_mode: 'Markdown'
-                        });
-                        sess.currentOrderId = null;
-                        return;
-                    }
-                }
-
-                await tgApiCall('sendMessage', {
-                    chat_id: chatId,
-                    text: state.settings.welcomeText,
-                    reply_markup: {
-                        inline_keyboard: [[
-                            { text: '🛍 КУПИТЬ', callback_data: 'buy:' },
-                            { text: '📞 КОНТАКТЫ', callback_data: 'contacts:' }
-                        ]]
-                    }
-                });
             }
         }
 
