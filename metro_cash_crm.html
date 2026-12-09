@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METRO CASH • CRM & Финансовый Контроль</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050608;
+            color: #f8fafc;
+        }
+        .font-luxury { font-family: 'Cinzel', serif; }
+        .crm-card {
+            background: linear-gradient(145deg, rgba(17, 20, 28, 0.94), rgba(10, 12, 18, 0.98));
+            border: 1px solid rgba(234, 179, 8, 0.18);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Уведомления -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Шапка CRM -->
+    <header class="crm-card sticky top-0 z-40 px-4 sm:px-6 py-3.5 border-b border-amber-500/25">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black shadow-lg">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-luxury font-black text-lg sm:text-xl tracking-wider text-amber-400">METRO CASH CRM</h1>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">LIVE SYNC</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Управление кассой, реквизитами оплаты и заявками игроков</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-gamepad"></i> Открыть игру (index.html)
+                </a>
+                <button onclick="exportFullCSV()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-csv"></i> Выгрузить отчет
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+        <!-- ФИНАНСОВАЯ АНАЛИТИКА ВЛАДЕЛЬЦА (10% Ввод + 10% Вывод) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="crm-card rounded-2xl p-5 border-l-4 border-amber-400">
+                <div class="text-[11px] text-slate-400 uppercase font-bold">Чистый доход с комиссий (10%+10%)</div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-400 mt-1"><span id="kpi-owner-profit">0</span> ₽</div>
+                <div class="text-[11px] text-slate-400 mt-1">Ввод: <span id="kpi-dep-fee" class="text-emerald-400 font-bold">0 ₽</span> • Вывод: <span id="kpi-wd-fee" class="text-sky-400 font-bold">0 ₽</span></div>
+            </div>
+
+            <div class="crm-card rounded-2xl p-5 border-l-4 border-emerald-500">
+                <div class="text-[11px] text-slate-400 uppercase font-bold">Одобрено пополнений (Оборот)</div>
+                <div class="text-2xl sm:text-3xl font-black text-white mt-1"><span id="kpi-total-deposits">0</span> ₽</div>
+                <div class="text-[11px] text-slate-400 mt-1">Ожидают проверки: <span id="kpi-pending-dep" class="text-amber-400 font-bold">0</span></div>
+            </div>
+
+            <div class="crm-card rounded-2xl p-5 border-l-4 border-sky-500">
+                <div class="text-[11px] text-slate-400 uppercase font-bold">Выплачено игрокам</div>
+                <div class="text-2xl sm:text-3xl font-black text-white mt-1"><span id="kpi-total-withdraws">0</span> ₽</div>
+                <div class="text-[11px] text-slate-400 mt-1">Заявок на вывод в очереди: <span id="kpi-pending-wd" class="text-rose-400 font-bold">0</span></div>
+            </div>
+
+            <div class="crm-card rounded-2xl p-5 border-l-4 border-purple-500">
+                <div class="text-[11px] text-slate-400 uppercase font-bold">Сыграно партий в клубе</div>
+                <div class="text-2xl sm:text-3xl font-black text-white mt-1" id="kpi-total-games">0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Игроков в базе: <span id="kpi-total-users" class="text-purple-400 font-bold">0</span></div>
+            </div>
+        </div>
+
+        <!-- НАСТРОЙКА ПЛАТЕЖНЫХ РЕКВИЗИТОВ ДЛЯ ИГРОКОВ -->
+        <div class="crm-card rounded-2xl p-5 border border-amber-500/25">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-credit-card text-amber-400"></i>
+                        Реквизиты приема пожертвований (Отображаются в index.html)
+                    </h2>
+                    <p class="text-xs text-slate-400">Измените номер карты или телефон СБП — игроки сразу увидят обновленные данные и QR-код при пополнении.</p>
+                </div>
+                <button onclick="savePaymentRequisites()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i>Сохранить реквизиты
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Номер банковской карты:</label>
+                    <input type="text" id="cfg-card-number" class="w-full bg-black/70 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono font-bold focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Банк карты:</label>
+                    <input type="text" id="cfg-card-bank" class="w-full bg-black/70 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Получатель карты:</label>
+                    <input type="text" id="cfg-card-holder" class="w-full bg-black/70 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Телефон для QR (СБП):</label>
+                    <input type="text" id="cfg-sbp-phone" class="w-full bg-black/70 border border-slate-700 rounded-xl px-3 py-2 text-amber-300 font-mono font-bold focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Банк СБП:</label>
+                    <input type="text" id="cfg-sbp-bank" class="w-full bg-black/70 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:border-amber-500 focus:outline-none">
+                </div>
+            </div>
+        </div>
+
+        <!-- ОЧЕРЕДЬ ЗАЯВОК НА ПОПОЛНЕНИЕ И ВЫВОД СРЕДСТВ -->
+        <div class="crm-card rounded-2xl overflow-hidden border border-amber-500/25">
+            <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-money-check-dollar text-amber-400"></i>
+                        Заявки игроков на Пополнение и Вывод (Комиссия 10%)
+                    </h2>
+                </div>
+                <div class="flex gap-2 text-xs">
+                    <button onclick="setReqFilter('all', this)" class="req-filter-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">Все заявки</button>
+                    <button onclick="setReqFilter('pending', this)" class="req-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">Ожидают решения</button>
+                    <button onclick="setReqFilter('withdraw', this)" class="req-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">Только вывод</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-black/70 text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                            <th class="py-3 px-4">ID / Дата</th>
+                            <th class="py-3 px-4">Игрок</th>
+                            <th class="py-3 px-4">Тип / Метод</th>
+                            <th class="py-3 px-4">Реквизиты / Отправитель</th>
+                            <th class="py-3 px-4">Сумма / Сбор 10%</th>
+                            <th class="py-3 px-4">Итог (К зачислению / выплате)</th>
+                            <th class="py-3 px-4 text-right">Действие оператора</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crm-requests-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ИСТОРИЯ ПАРТИЙ И СБРОС -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 crm-card rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-white">Журнал сыгранных партий</h3>
+                    <span class="text-[11px] text-slate-400">Комиссия стола: 0%</span>
+                </div>
+                <div class="overflow-x-auto max-h-72">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-black/60 text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                                <th class="py-2.5 px-4">Партия</th>
+                                <th class="py-2.5 px-4">Игрок</th>
+                                <th class="py-2.5 px-4">Взнос</th>
+                                <th class="py-2.5 px-4">Исход</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crm-games-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Утилиты администратора -->
+            <div class="crm-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="font-extrabold text-sm text-white mb-1">Управление локальной базой</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Оба файла (<code class="text-amber-300">index.html</code> и <code class="text-amber-300">crm.html</code>) используют единое хранилище на вашем домене GitHub Pages. При одобрении заявки баланс игрока обновляется автоматически.
+                    </p>
+                </div>
+                <button onclick="resetAllCRMDatabase()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i>Очистить всю базу данных (Сброс на 0)
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const SHARED_STORAGE_KEY = 'metro_cash_platform_db_v1';
+
+        const defaultDB = {
+            paymentSettings: {
+                cardNumber: '2200 7004 8812 9901',
+                cardBank: 'Т-Банк / Сбербанк',
+                cardHolder: 'АЛЕКСАНДР К.',
+                sbpPhone: '+7 (999) 888-77-66',
+                sbpBank: 'Т-Банк (СБП)',
+                depositFeePercent: 10,
+                withdrawFeePercent: 10
+            },
+            users: {},
+            financeRequests: [],
+            gameLogs: [],
+            rooms: [
+                { id: 'MC-DEMO', host: 'Тренировочный VIP стол', bet: 0, mode: 'Демо-режим', avatar: 'https://placehold.co/60x60/090d16/eab308?text=0₽' },
+                { id: 'MC-100', host: 'Стол «Метрополь»', bet: 100, mode: 'Подкидной', avatar: 'https://placehold.co/60x60/064e3b/34d399?text=100' },
+                { id: 'MC-500', host: 'Стол «Золотой экспресс»', bet: 500, mode: 'Подкидной', avatar: 'https://placehold.co/60x60/451a03/fbbf24?text=500' }
+            ]
+        };
+
+        let db = JSON.parse(JSON.stringify(defaultDB));
+        let currentReqFilter = 'all';
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    db = {
+                        ...defaultDB,
+                        ...parsed,
+                        paymentSettings: { ...defaultDB.paymentSettings, ...(parsed.paymentSettings || {}) },
+                        users: parsed.users || {},
+                        financeRequests: parsed.financeRequests || [],
+                        gameLogs: parsed.gameLogs || []
+                    };
+                }
+            } catch (e) {}
+        }
+
+        function saveDB() {
+            localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(db));
+        }
+
+        // Мгновенное получение новых заявок из соседней вкладки index.html
+        window.addEventListener('storage', (e) => {
+            if (e.key === SHARED_STORAGE_KEY) {
+                loadDB();
+                renderCRM();
+                showToast('Поступили новые данные из игрового портала!', 'info');
+            }
+        });
+
+        function fillRequisitesInputs() {
+            document.getElementById('cfg-card-number').value = db.paymentSettings.cardNumber;
+            document.getElementById('cfg-card-bank').value = db.paymentSettings.cardBank;
+            document.getElementById('cfg-card-holder').value = db.paymentSettings.cardHolder;
+            document.getElementById('cfg-sbp-phone').value = db.paymentSettings.sbpPhone;
+            document.getElementById('cfg-sbp-bank').value = db.paymentSettings.sbpBank;
+        }
+
+        function savePaymentRequisites() {
+            db.paymentSettings.cardNumber = document.getElementById('cfg-card-number').value.trim();
+            db.paymentSettings.cardBank = document.getElementById('cfg-card-bank').value.trim();
+            db.paymentSettings.cardHolder = document.getElementById('cfg-card-holder').value.trim();
+            db.paymentSettings.sbpPhone = document.getElementById('cfg-sbp-phone').value.trim();
+            db.paymentSettings.sbpBank = document.getElementById('cfg-sbp-bank').value.trim();
+            saveDB();
+            showToast('Реквизиты оплаты обновлены для всех игроков!', 'success');
+        }
+
+        function approveRequest(reqId) {
+            const req = db.financeRequests.find(r => r.id === reqId);
+            if (!req || req.status !== 'pending') return;
+
+            req.status = 'approved';
+
+            // Если это пополнение — начисляем чистую сумму (за вычетом 10%) на баланс игрока
+            if (req.type === 'deposit') {
+                if (!db.users[req.userId]) {
+                    db.users[req.userId] = { id: req.userId, name: req.userName, balance: 0 };
+                }
+                db.users[req.userId].balance += req.netAmount;
+            }
+
+            saveDB();
+            renderCRM();
+            showToast(`Заявка #${req.id} одобрена!`, 'success');
+        }
+
+        function rejectRequest(reqId) {
+            const req = db.financeRequests.find(r => r.id === reqId);
+            if (!req || req.status !== 'pending') return;
+
+            req.status = 'rejected';
+
+            // Если отклонен вывод — возвращаем зарезервированную сумму обратно на счет игрока
+            if (req.type === 'withdraw' && db.users[req.userId]) {
+                db.users[req.userId].balance += req.grossAmount;
+            }
+
+            saveDB();
+            renderCRM();
+            showToast(`Заявка #${req.id} отклонена.`, 'error');
+        }
+
+        function setReqFilter(type, btnEl) {
+            currentReqFilter = type;
+            document.querySelectorAll('.req-filter-btn').forEach(b => {
+                b.className = 'req-filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800';
+            });
+            if (btnEl) {
+                btnEl.className = 'req-filter-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
+            }
+            renderCRM();
+        }
+
+        function renderCRM() {
+            let totalDeposits = 0;
+            let totalWithdraws = 0;
+            let depFeeTotal = 0;
+            let wdFeeTotal = 0;
+            let pendingDep = 0;
+            let pendingWd = 0;
+
+            db.financeRequests.forEach(r => {
+                if (r.status === 'pending') {
+                    if (r.type === 'deposit') pendingDep++;
+                    if (r.type === 'withdraw') pendingWd++;
+                }
+                if (r.status === 'approved') {
+                    if (r.type === 'deposit') {
+                        totalDeposits += r.grossAmount;
+                        depFeeTotal += r.feeAmount;
+                    } else if (r.type === 'withdraw') {
+                        totalWithdraws += r.netAmount;
+                        wdFeeTotal += r.feeAmount;
+                    }
+                }
+            });
+
+            document.getElementById('kpi-owner-profit').textContent = (depFeeTotal + wdFeeTotal).toLocaleString('ru-RU');
+            document.getElementById('kpi-dep-fee').textContent = depFeeTotal.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('kpi-wd-fee').textContent = wdFeeTotal.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('kpi-total-deposits').textContent = totalDeposits.toLocaleString('ru-RU');
+            document.getElementById('kpi-pending-dep').textContent = pendingDep;
+            document.getElementById('kpi-total-withdraws').textContent = totalWithdraws.toLocaleString('ru-RU');
+            document.getElementById('kpi-pending-wd').textContent = pendingWd;
+            document.getElementById('kpi-total-games').textContent = db.gameLogs.length;
+            document.getElementById('kpi-total-users').textContent = Object.keys(db.users).length;
+
+            // Таблица финансовых заявок
+            const tbody = document.getElementById('crm-requests-tbody');
+            const filtered = db.financeRequests.filter(r => {
+                if (currentReqFilter === 'pending') return r.status === 'pending';
+                if (currentReqFilter === 'withdraw') return r.type === 'withdraw';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">Заявок по выбранному фильтру пока нет. Создайте пополнение или вывод в index.html.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(r => {
+                    const isDep = r.type === 'deposit';
+                    const typeBadge = isDep
+                        ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">Пополнение</span>'
+                        : '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 font-bold">Вывод средств</span>';
+
+                    let actionHTML = '';
+                    if (r.status === 'pending') {
+                        actionHTML = `
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button onclick="approveRequest('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                                    <i class="fa-solid fa-check mr-1"></i>${isDep ? 'Зачислить' : 'Выплачено'}
+                                </button>
+                                <button onclick="rejectRequest('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white font-bold transition">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        `;
+                    } else if (r.status === 'approved') {
+                        actionHTML = `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Подтверждено</span>`;
+                    } else {
+                        actionHTML = `<span class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Отклонено</span>`;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-900/50 transition">
+                            <td class="py-3 px-4"><div class="font-mono font-bold text-white">${r.id}</div><div class="text-[10px] text-slate-500">${r.createdAt}</div></td>
+                            <td class="py-3 px-4"><div class="font-bold text-slate-200">${r.userName}</div><div class="text-[10px] font-mono text-slate-500">${r.userId}</div></td>
+                            <td class="py-3 px-4 space-y-1"><div>${typeBadge}</div><div class="text-[11px] text-slate-400">${r.method}</div></td>
+                            <td class="py-3 px-4 font-mono text-amber-200">${r.requisites}</td>
+                            <td class="py-3 px-4"><div>${r.grossAmount} ₽</div><div class="text-[10px] text-amber-400">Сбор 10%: +${r.feeAmount} ₽</div></td>
+                            <td class="py-3 px-4 font-black text-sm ${isDep ? 'text-emerald-400' : 'text-sky-400'}">${r.netAmount} ₽</td>
+                            <td class="py-3 px-4 text-right">${actionHTML}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Таблица игр
+            const gamesTbody = document.getElementById('crm-games-tbody');
+            if (db.gameLogs.length === 0) {
+                gamesTbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500">Партий еще не сыграно</td></tr>`;
+            } else {
+                gamesTbody.innerHTML = db.gameLogs.map(g => `
+                    <tr>
+                        <td class="py-2.5 px-4 font-mono text-slate-300">${g.id} <span class="text-[10px] text-slate-500">(${g.roomId})</span></td>
+                        <td class="py-2.5 px-4 text-white font-semibold">${g.userName}</td>
+                        <td class="py-2.5 px-4 text-amber-400 font-bold">${g.bet} ₽</td>
+                        <td class="py-2.5 px-4">${g.outcome === 'win' ? '<span class="text-emerald-400 font-bold">Победа</span>' : '<span class="text-rose-400">Поражение</span>'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function exportFullCSV() {
+            let csv = 'ID;Дата;Игрок;ID Игрока;Тип;Метод;Реквизиты;Сумма;Комиссия 10%;Итог;Статус\n';
+            db.financeRequests.forEach(r => {
+                csv += `${r.id};${r.createdAt};${r.userName};${r.userId};${r.type};${r.method};${r.requisites};${r.grossAmount};${r.feeAmount};${r.netAmount};${r.status}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `METRO_CASH_CRM_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        function resetAllCRMDatabase() {
+            localStorage.removeItem(SHARED_STORAGE_KEY);
+            db = JSON.parse(JSON.stringify(defaultDB));
+            saveDB();
+            fillRequisitesInputs();
+            renderCRM();
+            showToast('База данных METRO CASH полностью обнулена.', 'info');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500 bg-slate-950 text-emerald-300',
+                error: 'border-rose-500 bg-slate-950 text-rose-300',
+                info: 'border-amber-500 bg-slate-950 text-amber-200'
+            };
+            toast.className = `p-3 rounded-xl border-l-4 shadow-xl text-xs font-semibold ${colors[type]}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        window.onload = function() {
+            loadDB();
+            fillRequisitesInputs();
+            renderCRM();
+        };
+    </script>
+</body>
+</html>
