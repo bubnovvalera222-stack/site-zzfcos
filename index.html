@@ -20,12 +20,11 @@
             --felt-green: #0a3622;
             --felt-dark: #051f14;
             --gold-accent: #f59e0b;
-            --gold-light: #fcd34d;
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #090d16;
+            background-color: #070a11;
             color: #f8fafc;
             overflow-x: hidden;
             user-select: none;
@@ -36,63 +35,70 @@
             font-family: 'Cinzel', serif;
         }
 
+        /* Плавные переходы между экранами (SPA Views) */
+        .spa-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .spa-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         /* Игровой стол с текстурой сукна */
         .poker-table {
-            background: radial-gradient(circle at 50% 45%, #135e3d 0%, #093320 65%, #041a10 100%);
-            box-shadow: inset 0 0 80px rgba(0,0,0,0.85), 0 10px 30px rgba(0,0,0,0.6);
-            border: 8px solid #291d12;
+            background: radial-gradient(circle at 50% 45%, #125839 0%, #082e1d 65%, #03150d 100%);
+            box-shadow: inset 0 0 90px rgba(0,0,0,0.9), 0 12px 35px rgba(0,0,0,0.75);
+            border: 6px solid #24180e;
             position: relative;
         }
 
         .poker-table::before {
             content: '';
             position: absolute;
-            inset: 4px;
-            border: 2px solid rgba(245, 158, 11, 0.25);
+            inset: 5px;
+            border: 1.5px solid rgba(245, 158, 11, 0.22);
             border-radius: inherit;
             pointer-events: none;
         }
 
         /* Дизайн игральной карты */
         .playing-card {
-            width: 74px;
-            height: 108px;
-            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            width: 72px;
+            height: 104px;
+            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
             border-radius: 10px;
-            box-shadow: -2px 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255,255,255,0.8);
+            box-shadow: -2px 4px 12px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.9);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             padding: 6px;
             position: relative;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
             cursor: pointer;
             flex-shrink: 0;
         }
 
         @media (min-width: 640px) {
             .playing-card {
-                width: 88px;
-                height: 128px;
+                width: 86px;
+                height: 124px;
                 padding: 8px;
             }
         }
 
         .playing-card:hover {
             transform: translateY(-16px) scale(1.05);
-            box-shadow: 0 14px 24px rgba(0, 0, 0, 0.6), 0 0 15px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 14px 24px rgba(0, 0, 0, 0.65), 0 0 15px rgba(245, 158, 11, 0.45);
             z-index: 30;
         }
 
-        .playing-card.selected {
-            transform: translateY(-22px) scale(1.08);
-            box-shadow: 0 0 20px #f59e0b;
-            border: 2px solid #f59e0b;
-            z-index: 40;
-        }
-
         .playing-card.trump-glow {
-            box-shadow: -2px 4px 12px rgba(0,0,0,0.45), 0 0 12px rgba(245, 158, 11, 0.6);
+            box-shadow: -2px 4px 12px rgba(0,0,0,0.5), 0 0 12px rgba(245, 158, 11, 0.65);
         }
 
         /* Рубашка карты */
@@ -101,10 +107,10 @@
                 45deg,
                 #1e293b,
                 #1e293b 6px,
-                #b91c1c 6px,
-                #b91c1c 12px
+                #991b1b 6px,
+                #991b1b 12px
             );
-            border: 3px solid #f8fafc;
+            border: 2.5px solid #f8fafc;
         }
 
         /* Анимация вылета эмоций */
@@ -122,34 +128,31 @@
 
         /* Анимация появления карты на столе */
         @keyframes cardDeal {
-            from { opacity: 0; transform: scale(0.7) translateY(30px) rotate(-10deg); }
+            from { opacity: 0; transform: scale(0.75) translateY(24px) rotate(-6deg); }
             to { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
         }
 
         .animate-deal {
-            animation: cardDeal 0.3s ease-out forwards;
+            animation: cardDeal 0.25s ease-out forwards;
         }
 
         /* Кастомный скроллбар */
         ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.5);
         }
         ::-webkit-scrollbar-thumb {
             background: rgba(245, 158, 11, 0.4);
             border-radius: 3px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(245, 158, 11, 0.8);
-        }
 
         .glass-panel {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
     </style>
@@ -159,8 +162,8 @@
     <!-- Уведомления (Тосты вместо alert) -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ -->
-    <header class="glass-panel sticky top-0 z-40 px-4 py-3 border-b border-slate-800">
+    <!-- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (Скрывается в полноэкранном режиме игры) -->
+    <header id="main-header" class="glass-panel sticky top-0 z-40 px-4 py-3 border-b border-slate-800/90 transition-all">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <!-- Логотип -->
             <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('lobby')">
@@ -172,8 +175,8 @@
                         ДУРАК ОНЛАЙН
                     </h1>
                     <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Онлайн: <strong id="online-counter" class="text-slate-200">1,428</strong></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Локальная сессия активна</span>
                         <span id="tg-badge" class="hidden ml-1 px-1.5 py-0.2 bg-sky-500/20 text-sky-300 rounded text-[10px] border border-sky-500/30">
                             <i class="fa-brands fa-telegram"></i> TG Sync
                         </span>
@@ -181,27 +184,24 @@
                 </div>
             </div>
 
-            <!-- Переключатель вкладок (Лобби / Игра / CRM) -->
-            <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-                <button onclick="switchView('lobby')" id="nav-lobby" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow">
-                    <i class="fa-solid fa-door-open mr-1.5"></i>Лобби
+            <!-- Переключатель вкладок (Только Лобби и CRM) -->
+            <nav class="flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchView('lobby')" id="nav-lobby" class="px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow">
+                    <i class="fa-solid fa-door-open mr-1.5"></i>Игровой зал
                 </button>
-                <button onclick="switchView('game')" id="nav-game" class="hidden px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-cards mr-1.5"></i>Стол
-                </button>
-                <button onclick="switchView('crm')" id="nav-crm" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+                <button onclick="switchView('crm')" id="nav-crm" class="px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
                     <i class="fa-solid fa-chart-pie text-amber-400"></i>
-                    <span>CRM Контроль</span>
+                    <span>CRM Реестр</span>
                 </button>
             </nav>
 
             <!-- Профиль игрока и Баланс ₽ -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center bg-slate-900/90 border border-amber-500/30 rounded-xl px-3 py-1.5 shadow-inner">
+                <div class="flex items-center bg-slate-900/95 border border-amber-500/30 rounded-xl px-3 py-1.5 shadow-inner">
                     <div class="mr-2.5">
-                        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Донат-баланс</div>
+                        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Баланс (Донат)</div>
                         <div class="font-bold text-amber-400 text-sm sm:text-base flex items-center gap-1">
-                            <span id="user-balance">2 500</span> <span>₽</span>
+                            <span id="user-balance">0</span> <span>₽</span>
                         </div>
                     </div>
                     <button onclick="openModal('donate-modal')" class="w-8 h-8 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 transition transform active:scale-95" title="Пополнить баланс (Пожертвование)">
@@ -210,67 +210,67 @@
                 </div>
 
                 <!-- Аватар и Имя -->
-                <div class="flex items-center gap-2 bg-slate-900/60 p-1.5 pr-3 rounded-xl border border-slate-800">
-                    <img id="user-avatar" src="https://placehold.co/100x100/1e293b/f59e0b?text=TG" alt="Avatar" class="w-8 h-8 rounded-lg object-cover border border-amber-500/40">
+                <div class="flex items-center gap-2 bg-slate-900/70 p-1.5 pr-3 rounded-xl border border-slate-800">
+                    <img id="user-avatar" src="https://placehold.co/100x100/1e293b/f59e0b?text=ID" alt="Avatar" class="w-8 h-8 rounded-lg object-cover border border-amber-500/40">
                     <div class="hidden md:block text-left">
-                        <div id="user-name" class="text-xs font-bold text-slate-200 leading-tight">Гость Клуба</div>
-                        <div id="user-id-display" class="text-[10px] text-slate-500">ID: #849201</div>
+                        <div id="user-name" class="text-xs font-bold text-slate-200 leading-tight">Новый игрок</div>
+                        <div id="user-id-display" class="text-[10px] text-slate-500">ID: #000000</div>
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Юридический дисклеймер о донат-валюте -->
-    <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-center text-[11px] sm:text-xs text-amber-200/90">
+    <!-- Юридический дисклеймер (Показывается только вне игрового стола) -->
+    <div id="legal-banner" class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-center text-[11px] sm:text-xs text-amber-200/90">
         <i class="fa-solid fa-circle-info mr-1 text-amber-400"></i>
-        Внутриигровая валюта <strong>₽</strong> является добровольным пожертвованием на развитие проекта. Все транзакции и исходы партий фиксируются в CRM-реестре.
+        Внутриигровая валюта <strong>₽</strong> является добровольным пожертвованием. Баланс и история операций сохраняются в локальном хранилище вашего профиля.
     </div>
 
     <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col">
 
         <!-- ==================== ЭКРАН 1: ЛОББИ И КОМНАТЫ ==================== -->
-        <section id="view-lobby" class="space-y-6">
-            <!-- Баннер + Быстрое создание комнаты -->
+        <section id="view-lobby" class="spa-view active space-y-6">
+            <!-- Приветственный блок + Быстрые действия -->
             <div class="glass-panel rounded-2xl p-5 sm:p-8 relative overflow-hidden border border-amber-500/20">
-                <div class="absolute -right-10 -top-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -right-12 -top-12 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                     <div class="space-y-2 max-w-xl">
                         <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/30">
-                            <i class="fa-solid fa-bolt mr-1"></i> Мгновенный вход через Telegram
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Чистый старт • Локальное сохранение
                         </span>
-                        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                            Классический Подкидной Дурак на <span class="text-amber-400">₽</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Подкидной Дурак на <span class="text-amber-400">₽</span>
                         </h2>
-                        <p class="text-slate-400 text-sm sm:text-base">
-                            Создавайте приватные или открытые комнаты, используйте анимированные эмоции, общайтесь в чате и побеждайте реальных соперников или ИИ-гроков.
+                        <p class="text-slate-400 text-sm">
+                            Пополните баланс добровольным пожертвованием или сыграйте тренировочную партию на <strong>0 ₽</strong>. Создавайте собственные столы и отслеживайте статистику в CRM.
                         </p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                        <button onclick="openModal('create-room-modal')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        <button onclick="openModal('create-room-modal')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
                             <i class="fa-solid fa-plus-circle text-lg"></i>
                             Создать комнату
                         </button>
-                        <button onclick="quickStartGame(100)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm sm:text-base border border-slate-700 transition flex items-center justify-center gap-2">
+                        <button onclick="joinRoom('RM-FREE', 'Тренер_ИИ', 0, 'https://placehold.co/80x80/0f172a/38bdf8?text=AI')" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-play text-emerald-400"></i>
-                            Быстрая игра (100 ₽)
+                            Тренировка (0 ₽)
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Фильтры и Список активных комнат -->
+            <!-- Список созданных комнат -->
             <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <h3 class="text-lg font-bold flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-amber-400"></i>
-                        Открытые игровые комнаты
+                        Доступные игровые столы
                     </h3>
-                    <div class="flex gap-2 text-xs">
-                        <button onclick="filterRooms('all')" class="filter-btn active px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-medium">Все столы</button>
-                        <button onclick="filterRooms('low')" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-white">До 250 ₽</button>
-                        <button onclick="filterRooms('high')" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-white">VIP от 500 ₽</button>
+                    <div class="flex gap-2 text-xs" id="room-filters">
+                        <button data-filter="all" onclick="filterRooms('all', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-medium">Все столы</button>
+                        <button data-filter="free" onclick="filterRooms('free', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-white">Бесплатные (0 ₽)</button>
+                        <button data-filter="paid" onclick="filterRooms('paid', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-white">На пожертвования (₽)</button>
                     </div>
                 </div>
 
@@ -281,85 +281,84 @@
             </div>
         </section>
 
-        <!-- ==================== ЭКРАН 2: ИГРОВОЙ СТОЛ ==================== -->
-        <section id="view-game" class="hidden space-y-4">
-            <!-- Верхняя инфо-панель стола -->
-            <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- ==================== ЭКРАН 2: ИЗОЛИРОВАННЫЙ ИГРОВОЙ СТОЛ ==================== -->
+        <section id="view-game" class="spa-view flex-1 flex flex-col gap-3">
+            <!-- Компактная шапка игрового стола -->
+            <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border border-slate-800">
                 <div class="flex items-center gap-3">
-                    <button onclick="leaveGame()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold transition">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Покинуть стол
+                    <button onclick="confirmLeaveGame()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Выйти в зал
                     </button>
+                    <div class="h-6 w-px bg-slate-800"></div>
                     <div>
-                        <div class="text-xs text-slate-400">Комната <span id="game-room-id" class="text-slate-200 font-mono">#RM-104</span></div>
-                        <div class="text-sm font-bold text-amber-400">Банк партии: <span id="game-pot">200</span> ₽</div>
+                        <div class="text-[11px] text-slate-400">Стол <span id="game-room-id" class="text-slate-200 font-mono">#RM-001</span></div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-400">Банк партии: <span id="game-pot">0</span> ₽</div>
                     </div>
                 </div>
 
                 <div id="game-status-banner" class="px-4 py-1.5 rounded-full bg-slate-900 border border-amber-500/40 text-xs sm:text-sm font-bold text-amber-300 shadow-inner">
-                    Ваш ход! Выберите карту для атаки
+                    Ваш ход! Выберите карту
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700" title="Звуковые эффекты">
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 text-xs">
+                        <span class="text-slate-400">Баланс:</span>
+                        <span id="game-user-balance" class="font-bold text-amber-400">0 ₽</span>
+                    </div>
+                    <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700" title="Звук">
                         <i class="fa-solid fa-volume-high"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Основная зона: Стол (слева/центр) + Чат и Эмоции (справа) -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <!-- Основная игровая сетка: Стол + Правая колонка (Эмоции и Чат) -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 flex-1">
                 
-                <!-- ИГРОВОЙ СТОЛ (3 колонки на десктопе) -->
-                <div class="lg:col-span-3 poker-table rounded-3xl p-4 sm:p-6 min-h-[540px] sm:min-h-[600px] flex flex-col justify-between relative overflow-hidden">
+                <!-- ИГРОВОЙ СТОЛ -->
+                <div class="lg:col-span-3 poker-table rounded-3xl p-4 sm:p-6 min-h-[520px] sm:min-h-[600px] flex flex-col justify-between relative overflow-hidden">
                     
                     <!-- Зона Соперника (Сверху) -->
                     <div class="flex flex-col items-center relative z-10">
-                        <div class="flex items-center gap-3 bg-slate-950/70 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 shadow-lg mb-3 relative">
-                            <img id="bot-avatar" src="https://placehold.co/80x80/312e81/fbbf24?text=VIP" class="w-10 h-10 rounded-xl border border-amber-400/50">
+                        <div class="flex items-center gap-3 bg-slate-950/75 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 shadow-lg mb-2.5 relative">
+                            <img id="bot-avatar" src="https://placehold.co/80x80/0f172a/38bdf8?text=AI" class="w-9 h-9 rounded-xl border border-amber-400/50">
                             <div>
                                 <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-                                    <span id="bot-name">Алексей_Pro</span>
-                                    <span class="px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-300 rounded">PRO</span>
+                                    <span id="bot-name">Соперник</span>
                                 </div>
                                 <div class="text-[11px] text-slate-400">Карт в руке: <strong id="bot-card-count" class="text-white">6</strong></div>
                             </div>
-                            <!-- Контейнер для вылетающих эмоций соперника -->
+                            <!-- Вылетающие эмоции соперника -->
                             <div id="bot-emoji-anchor" class="absolute -bottom-8 left-1/2 -translate-x-1/2 text-4xl"></div>
                         </div>
 
-                        <!-- Веер карт соперника (рубашкой вверх) -->
-                        <div id="bot-hand" class="flex justify-center -space-x-6 sm:-space-x-8 h-16 sm:h-20">
-                            <!-- Рендер рубашек карт -->
-                        </div>
+                        <!-- Карты соперника (рубашкой вверх) -->
+                        <div id="bot-hand" class="flex justify-center -space-x-6 sm:-space-x-8 h-14 sm:h-18"></div>
                     </div>
 
-                    <!-- Центральная зона: Колода + Козырь + Игровое поле боя -->
-                    <div class="my-auto py-4 flex flex-col sm:flex-row items-center justify-between gap-6 relative z-10">
+                    <!-- Центральная зона: Колода + Козырь + Поле боя -->
+                    <div class="my-auto py-3 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 relative z-10">
                         
                         <!-- Колода и Козырь -->
-                        <div class="flex items-center gap-3 bg-black/30 p-3 rounded-2xl border border-white/10">
+                        <div class="flex items-center gap-3 bg-black/35 p-3 rounded-2xl border border-white/10 shrink-0">
                             <div class="relative w-16 h-24 sm:w-20 sm:h-28 flex items-center justify-center">
-                                <!-- Козырная карта (лежит поперек под колодой) -->
-                                <div id="trump-card-visual" class="playing-card trump-glow transform rotate-90 scale-90 absolute left-3">
-                                    <!-- Козырь -->
-                                </div>
-                                <!-- Рубашка оставшейся колоды -->
+                                <!-- Козырная карта -->
+                                <div id="trump-card-visual" class="playing-card trump-glow transform rotate-90 scale-90 absolute left-3"></div>
+                                <!-- Рубашка колоды -->
                                 <div id="deck-pile" class="playing-card card-back relative z-10 flex items-center justify-center shadow-2xl">
-                                    <span id="deck-count" class="bg-slate-950/90 text-amber-400 font-extrabold text-sm sm:text-base px-2.5 py-1 rounded-lg border border-amber-500/40">24</span>
+                                    <span id="deck-count" class="bg-slate-950/90 text-amber-400 font-extrabold text-sm px-2.5 py-1 rounded-lg border border-amber-500/40">24</span>
                                 </div>
                             </div>
                             <div class="pl-4 text-xs space-y-1">
                                 <div class="text-slate-400">Козырь:</div>
-                                <div id="trump-suit-name" class="text-lg font-extrabold text-white">♥ Черви</div>
-                                <div class="text-[11px] text-slate-400">Бито: <span id="discard-count" class="text-slate-200 font-bold">0</span></div>
+                                <div id="trump-suit-name" class="text-base sm:text-lg font-extrabold text-white">♥ Черви</div>
+                                <div class="text-[11px] text-slate-400">Отбой: <span id="discard-count" class="text-slate-200 font-bold">0</span></div>
                             </div>
                         </div>
 
-                        <!-- Поле боя (Карты на столе) -->
-                        <div id="battlefield" class="flex-1 min-h-[150px] w-full flex flex-wrap items-center justify-center gap-3 sm:gap-4 p-3 rounded-2xl bg-black/20 border border-dashed border-white/15">
-                            <div class="text-white/30 text-xs sm:text-sm font-medium">Нажмите на карту в руке, чтобы походить</div>
+                        <!-- Поле боя -->
+                        <div id="battlefield" class="flex-1 min-h-[150px] w-full flex flex-wrap items-center justify-center gap-3 sm:gap-4 p-3 rounded-2xl bg-black/25 border border-dashed border-white/15">
+                            <div class="text-white/40 text-xs sm:text-sm font-medium">Нажмите на карту в руке, чтобы походить</div>
                         </div>
-
                     </div>
 
                     <!-- Зона Игрока (Снизу) -->
@@ -368,7 +367,7 @@
                         <div id="player-emoji-anchor" class="absolute -top-12 left-1/2 -translate-x-1/2 text-5xl z-50"></div>
 
                         <!-- Кнопки игровых действий -->
-                        <div class="flex items-center gap-3 mb-3">
+                        <div class="flex items-center gap-3 mb-2.5 min-h-[36px]">
                             <button id="btn-bito" onclick="playerBito()" class="hidden px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/30 transition transform active:scale-95">
                                 <i class="fa-solid fa-check mr-1.5"></i> Бито
                             </button>
@@ -378,29 +377,25 @@
                         </div>
 
                         <!-- Карты в руке игрока -->
-                        <div id="player-hand" class="flex justify-center flex-wrap sm:flex-nowrap -space-x-3 sm:-space-x-4 max-w-full px-2 pt-2">
-                            <!-- Рендер карт игрока -->
-                        </div>
+                        <div id="player-hand" class="flex justify-center flex-wrap sm:flex-nowrap -space-x-3 sm:-space-x-4 max-w-full px-2 pt-2"></div>
                     </div>
                 </div>
 
                 <!-- ПРАВАЯ ПАНЕЛЬ: ЭМОЦИИ И ЧАТ КОМНАТЫ -->
-                <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between h-[420px] lg:h-auto border border-slate-800">
+                <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between h-[380px] lg:h-auto border border-slate-800">
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center justify-between">
-                            <span><i class="fa-regular fa-face-smile-beam text-amber-400 mr-1.5"></i>Быстрые эмоции</span>
-                            <span class="text-[10px] text-slate-500">Кликните</span>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                            <span><i class="fa-regular fa-face-smile-beam text-amber-400 mr-1.5"></i>Эмоции стола</span>
                         </h4>
-                        <!-- Панель эмоций -->
-                        <div class="grid grid-cols-4 gap-2 mb-4">
-                            <button onclick="sendEmoji('😎')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">😎</button>
-                            <button onclick="sendEmoji('😂')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">😂</button>
-                            <button onclick="sendEmoji('🔥')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">🔥</button>
-                            <button onclick="sendEmoji('😱')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">😱</button>
-                            <button onclick="sendEmoji('🤔')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">🤔</button>
-                            <button onclick="sendEmoji('👏')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">👏</button>
-                            <button onclick="sendEmoji('🤬')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">🤬</button>
-                            <button onclick="sendEmoji('👑')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xl transition transform hover:scale-110 active:scale-90">👑</button>
+                        <div class="grid grid-cols-4 gap-1.5 mb-3">
+                            <button onclick="sendEmoji('😎')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">😎</button>
+                            <button onclick="sendEmoji('😂')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">😂</button>
+                            <button onclick="sendEmoji('🔥')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">🔥</button>
+                            <button onclick="sendEmoji('😱')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">😱</button>
+                            <button onclick="sendEmoji('🤔')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">🤔</button>
+                            <button onclick="sendEmoji('👏')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">👏</button>
+                            <button onclick="sendEmoji('🤬')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">🤬</button>
+                            <button onclick="sendEmoji('👑')" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lg transition transform hover:scale-110 active:scale-90">👑</button>
                         </div>
                     </div>
 
@@ -409,25 +404,20 @@
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
                             <i class="fa-regular fa-comments text-emerald-400 mr-1.5"></i>Чат комнаты
                         </h4>
-                        <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs mb-3">
-                            <div class="bg-slate-900/80 p-2 rounded-lg text-slate-400 italic">
-                                Система: Добро пожаловать за стол! Удачи в игре.
-                            </div>
-                        </div>
+                        <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs mb-2.5"></div>
                         <form onsubmit="sendChatMessage(event)" class="flex gap-1.5">
-                            <input type="text" id="chat-input" placeholder="Написать сообщение..." maxlength="80" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <input type="text" id="chat-input" placeholder="Сообщение..." maxlength="80" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                             <button type="submit" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
                                 <i class="fa-solid fa-paper-plane"></i>
                             </button>
                         </form>
                     </div>
                 </div>
-
             </div>
         </section>
 
         <!-- ==================== ЭКРАН 3: CRM СИСТЕМА КОНТРОЛЯ ==================== -->
-        <section id="view-crm" class="hidden space-y-6">
+        <section id="view-crm" class="spa-view space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
@@ -437,53 +427,56 @@
                         CRM-Панель Контроля Транзакций и Партий
                     </h2>
                     <p class="text-slate-400 text-xs sm:text-sm mt-1">
-                        Мониторинг донат-пожертвований (₽), аудит исходов карточных партий и управление пользователями в реальном времени.
+                        Реальный учет ваших пожертвований (₽) и исходов сыгранных партий из локального хранилища.
                     </p>
                 </div>
-                <button onclick="exportCRMReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-semibold flex items-center gap-2 self-start">
-                    <i class="fa-solid fa-file-csv"></i> Выгрузить реестр (CSV)
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportCRMReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv"></i> Экспорт CSV
+                    </button>
+                    <button onclick="openModal('reset-confirm-modal')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Сбросить данные
+                    </button>
+                </div>
             </div>
 
-            <!-- KPI Карточки аналитики -->
+            <!-- KPI Карточки аналитики (Считаются строго по реальным данным аккаунта) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-emerald-500">
-                    <div class="text-xs text-slate-400 font-medium uppercase">Объем пожертвований (₽)</div>
-                    <div class="text-2xl font-extrabold text-white mt-1"><span id="crm-total-donations">148 500</span> ₽</div>
-                    <div class="text-[11px] text-emerald-400 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> +14.2% за сегодня</div>
+                    <div class="text-xs text-slate-400 font-medium uppercase">Сумма пожертвований</div>
+                    <div class="text-2xl font-extrabold text-white mt-1"><span id="crm-total-donations">0</span> ₽</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Зачислено на аккаунт</div>
                 </div>
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-amber-500">
                     <div class="text-xs text-slate-400 font-medium uppercase">Сыграно партий</div>
-                    <div class="text-2xl font-extrabold text-white mt-1" id="crm-total-games">342</div>
-                    <div class="text-[11px] text-slate-400 mt-1">100% верификация хеша колоды</div>
+                    <div class="text-2xl font-extrabold text-white mt-1" id="crm-total-games">0</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Побед: <span id="crm-total-wins" class="text-emerald-400 font-bold">0</span></div>
                 </div>
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-sky-500">
-                    <div class="text-xs text-slate-400 font-medium uppercase">Комиссия проекта (5%)</div>
-                    <div class="text-2xl font-extrabold text-white mt-1"><span id="crm-platform-fee">7 425</span> ₽</div>
-                    <div class="text-[11px] text-sky-400 mt-1">Фонд поддержки серверов</div>
+                    <div class="text-xs text-slate-400 font-medium uppercase">Комиссия системы (5%)</div>
+                    <div class="text-2xl font-extrabold text-white mt-1"><span id="crm-platform-fee">0</span> ₽</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Удержано с платных банков</div>
                 </div>
                 <div class="glass-panel p-5 rounded-2xl border-l-4 border-purple-500">
-                    <div class="text-xs text-slate-400 font-medium uppercase">Активные Telegram ID</div>
-                    <div class="text-2xl font-extrabold text-white mt-1">1,428</div>
-                    <div class="text-[11px] text-purple-400 mt-1">Авторизация без пароля</div>
+                    <div class="text-xs text-slate-400 font-medium uppercase">Текущий баланс</div>
+                    <div class="text-2xl font-extrabold text-amber-400 mt-1"><span id="crm-current-balance">0</span> ₽</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Синхронизировано в LocalStorage</div>
                 </div>
             </div>
 
             <!-- Таблица транзакций и исходов игр -->
             <div class="glass-panel rounded-2xl overflow-hidden border border-slate-800">
                 <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="font-bold text-sm sm:text-base text-white">Журнал операций и исходов игр (Live)</h3>
-                    <div class="flex gap-2">
-                        <input type="text" id="crm-search" onkeyup="renderCRMTable()" placeholder="Поиск по ID или игроку..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
-                    </div>
+                    <h3 class="font-bold text-sm sm:text-base text-white">Журнал операций аккаунта</h3>
+                    <input type="text" id="crm-search" onkeyup="renderCRMTable()" placeholder="Поиск по ID или событию..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-900/90 text-[11px] uppercase text-slate-400 border-b border-slate-800">
                                 <th class="py-3 px-4">ID Операции</th>
-                                <th class="py-3 px-4">Время</th>
-                                <th class="py-3 px-4">Пользователь (TG)</th>
+                                <th class="py-3 px-4">Дата и время</th>
+                                <th class="py-3 px-4">Пользователь</th>
                                 <th class="py-3 px-4">Тип события</th>
                                 <th class="py-3 px-4">Сумма (₽)</th>
                                 <th class="py-3 px-4">Статус / Исход</th>
@@ -516,21 +509,21 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 mb-4">
-                <button onclick="selectDonateAmount(250)" class="donate-preset py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">250 ₽</button>
-                <button onclick="selectDonateAmount(500)" class="donate-preset py-2.5 rounded-xl bg-amber-500/20 border border-amber-500 text-sm font-bold text-amber-300 transition">500 ₽</button>
-                <button onclick="selectDonateAmount(1000)" class="donate-preset py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">1 000 ₽</button>
-                <button onclick="selectDonateAmount(2500)" class="donate-preset py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">2 500 ₽</button>
-                <button onclick="selectDonateAmount(5000)" class="donate-preset py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">5 000 ₽</button>
-                <button onclick="selectDonateAmount(10000)" class="donate-preset py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">10 000 ₽</button>
+                <button onclick="selectDonateAmount(100)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">100 ₽</button>
+                <button onclick="selectDonateAmount(250)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">250 ₽</button>
+                <button onclick="selectDonateAmount(500)" class="py-2.5 rounded-xl bg-amber-500/20 border border-amber-500 text-sm font-bold text-amber-300 transition">500 ₽</button>
+                <button onclick="selectDonateAmount(1000)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">1 000 ₽</button>
+                <button onclick="selectDonateAmount(2500)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">2 500 ₽</button>
+                <button onclick="selectDonateAmount(5000)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500 text-sm font-bold text-white transition">5 000 ₽</button>
             </div>
 
             <div class="mb-4">
-                <label class="block text-xs text-slate-400 mb-1">Или введите произвольную сумму (₽):</label>
-                <input type="number" id="donate-input" value="500" min="50" max="100000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold text-lg focus:outline-none focus:border-amber-500">
+                <label class="block text-xs text-slate-400 mb-1">Сумма пожертвования (₽):</label>
+                <input type="number" id="donate-input" value="500" min="10" max="100000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold text-lg focus:outline-none focus:border-amber-500">
             </div>
 
             <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-400 mb-5">
-                Нажимая «Подтвердить пожертвование», вы соглашаетесь с тем, что средства зачисляются в виде донат-валюты <strong>₽</strong> для участия в игровых сессиях. Операция регистрируется в CRM.
+                Средства зачисляются на ваш локальный баланс в виде донат-валюты <strong>₽</strong> и фиксируются в CRM-реестре.
             </div>
 
             <button onclick="processDonation()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
@@ -546,35 +539,58 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h3 class="text-xl font-bold text-white mb-1">Создать игровую комнату</h3>
-            <p class="text-xs text-slate-400 mb-5">Настройте параметры стола и взнос в донат-валюте ₽</p>
+            <p class="text-xs text-slate-400 mb-5">Выберите размер взноса из вашего баланса ₽</p>
 
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs text-slate-400 mb-1.5">Размер взноса (₽)</label>
                     <select id="new-room-bet" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-semibold focus:outline-none focus:border-amber-500">
-                        <option value="50">50 ₽ (Новичок)</option>
-                        <option value="100" selected>100 ₽ (Стандарт)</option>
-                        <option value="250">250 ₽ (Любитель)</option>
-                        <option value="500">500 ₽ (Профи)</option>
-                        <option value="1000">1 000 ₽ (VIP Стол)</option>
+                        <option value="0">0 ₽ (Тренировочный стол)</option>
+                        <option value="50">50 ₽</option>
+                        <option value="100" selected>100 ₽</option>
+                        <option value="250">250 ₽</option>
+                        <option value="500">500 ₽</option>
+                        <option value="1000">1 000 ₽</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1.5">Режим игры</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="p-3 rounded-xl bg-amber-500/20 border border-amber-500 text-amber-300 text-xs font-bold text-center">
-                            Подкидной (36 карт)
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 text-xs font-medium text-center">
-                            Переводной (Скоро)
-                        </div>
+                    <label class="block text-xs text-slate-400 mb-1.5">Правила стола</label>
+                    <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold text-center">
+                        Классический Подкидной (36 карт)
                     </div>
                 </div>
 
                 <button onclick="createCustomRoom()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition mt-2">
-                    Создать и войти за стол
+                    Создать и начать партию
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ВЫХОДА ИЗ ИГРЫ ==================== -->
+    <div id="leave-confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 border border-rose-500/30 text-center animate-deal">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl mb-3">
+                <i class="fa-solid fa-door-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Покинуть текущую партию?</h3>
+            <p class="text-xs text-slate-400 mb-5">При досрочном выходе из активной партии внесенный взнос не возвращается.</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeModal('leave-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">Остаться</button>
+                <button onclick="forceLeaveGame()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Выйти в зал</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: СБРОС ДАННЫХ ==================== -->
+    <div id="reset-confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 border border-rose-500/30 text-center animate-deal">
+            <h3 class="text-lg font-bold text-white mb-1">Сбросить локальный прогресс?</h3>
+            <p class="text-xs text-slate-400 mb-5">Баланс обнулится до 0 ₽, а история операций в CRM будет полностью очищена.</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeModal('reset-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">Отмена</button>
+                <button onclick="resetAccountData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Обнулить всё</button>
             </div>
         </div>
     </div>
@@ -588,48 +604,84 @@
             <h3 id="result-title" class="text-2xl font-extrabold text-white mb-1">Победа!</h3>
             <p id="result-desc" class="text-xs text-slate-400 mb-4">Соперник остался в дураках</p>
             <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 mb-5">
-                <div class="text-xs text-slate-400">Изменение донат-баланса:</div>
-                <div id="result-amount" class="text-2xl font-black text-emerald-400 mt-1">+190 ₽</div>
-                <div class="text-[10px] text-slate-500 mt-1">Зафиксировано в CRM • Комиссия 5%</div>
+                <div class="text-xs text-slate-400">Изменение баланса:</div>
+                <div id="result-amount" class="text-2xl font-black text-emerald-400 mt-1">0 ₽</div>
+                <div id="result-sub" class="text-[10px] text-slate-500 mt-1">Зафиксировано в CRM</div>
             </div>
             <button onclick="closeResultAndReturn()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
-                Вернуться в лобби
+                Вернуться в игровой зал
             </button>
         </div>
     </div>
 
     <script>
-        /* ==================== ИНИЦИАЛИЗАЦИЯ СОСТОЯНИЯ И TELEGRAM WEBAPP ==================== */
-        const state = {
+        /* ==================== ЛОКАЛЬНОЕ ХРАНЕНИЕ И ИНИЦИАЛИЗАЦИЯ ==================== */
+        const STORAGE_KEY = 'durak_online_account_v1';
+
+        const defaultState = {
             user: {
-                id: 'TG-' + Math.floor(100000 + Math.random() * 900000),
-                name: 'Игрок #' + Math.floor(100 + Math.random() * 899),
-                avatar: 'https://placehold.co/100x100/1e293b/f59e0b?text=TG',
-                balance: 2500,
+                id: 'ID-' + Math.floor(100000 + Math.random() * 900000),
+                name: 'Игрок',
+                avatar: 'https://placehold.co/100x100/1e293b/f59e0b?text=ID',
+                balance: 0,
                 isTelegram: false
             },
             soundEnabled: true,
+            // Только честные системные столы (без фейковых игроков с балансами)
             rooms: [
-                { id: 'RM-101', host: 'Дмитрий_MSK', bet: 100, players: '1/2', mode: 'Подкидной', avatar: 'https://placehold.co/60x60/0f172a/38bdf8?text=DM' },
-                { id: 'RM-102', host: 'Elena_Queen', bet: 250, players: '1/2', mode: 'Подкидной', avatar: 'https://placehold.co/60x60/31102f/f472b6?text=EQ' },
-                { id: 'RM-103', host: 'CryptoWolf', bet: 500, players: '1/2', mode: 'Подкидной VIP', avatar: 'https://placehold.co/60x60/1e1b4b/fbbf24?text=CW' },
-                { id: 'RM-104', host: 'Алексей_Pro', bet: 100, players: '1/2', mode: 'Подкидной', avatar: 'https://placehold.co/60x60/064e3b/34d399?text=AP' },
-                { id: 'RM-105', host: 'Joker777', bet: 1000, players: '1/2', mode: 'Подкидной VIP', avatar: 'https://placehold.co/60x60/450a0a/f87171?text=J7' }
+                { id: 'RM-FREE', host: 'Тренировочный стол', bet: 0, mode: 'Без взноса', avatar: 'https://placehold.co/60x60/0f172a/38bdf8?text=0₽' },
+                { id: 'RM-100', host: 'Базовый стол', bet: 100, mode: 'Подкидной', avatar: 'https://placehold.co/60x60/064e3b/34d399?text=100' },
+                { id: 'RM-500', host: 'Клубный стол', bet: 500, mode: 'Подкидной', avatar: 'https://placehold.co/60x60/1e1b4b/fbbf24?text=500' }
             ],
-            crmLogs: [
-                { id: 'TX-9841', time: '01:42:15', user: '@dmitry_msk (TG-441920)', type: 'Пожертвование', amount: '+1 000 ₽', status: 'Успешно', statusColor: 'emerald' },
-                { id: 'GM-9840', time: '01:38:04', user: '@elena_q (TG-882104)', type: 'Исход партии #RM-098', amount: '+475 ₽', status: 'Победа (Верифицировано)', statusColor: 'amber' },
-                { id: 'TX-9839', time: '01:31:50', user: '@cryptowolf (TG-110293)', type: 'Пожертвование', amount: '+5 000 ₽', status: 'Успешно', statusColor: 'emerald' },
-                { id: 'GM-9838', time: '01:25:12', user: '@joker777 (TG-559102)', type: 'Исход партии #RM-095', amount: '-250 ₽', status: 'Поражение', statusColor: 'rose' }
-            ],
+            crmLogs: [],
             crmStats: {
-                donations: 148500,
-                games: 342,
-                fee: 7425
+                donations: 0,
+                games: 0,
+                wins: 0,
+                fee: 0
             }
         };
 
-        // Автоматическая подгрузка профиля Telegram при открытии через Telegram WebApp
+        let state = JSON.parse(JSON.stringify(defaultState));
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = {
+                        ...defaultState,
+                        ...parsed,
+                        user: { ...defaultState.user, ...(parsed.user || {}) },
+                        crmStats: { ...defaultState.crmStats, ...(parsed.crmStats || {}) }
+                    };
+                }
+            } catch (e) {
+                console.warn('Ошибка чтения localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Ошибка сохранения в localStorage:', e);
+            }
+        }
+
+        function resetAccountData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            initTelegramIntegration();
+            saveState();
+            updateUserUI();
+            renderRooms('all');
+            renderCRMTable();
+            closeModal('reset-confirm-modal');
+            showToast('Данные аккаунта обнулены до 0 ₽.', 'info');
+        }
+
+        // Интеграция с Telegram WebApp
         function initTelegramIntegration() {
             try {
                 if (window.Telegram && window.Telegram.WebApp) {
@@ -649,20 +701,21 @@
                             state.user.avatar = `https://placehold.co/100x100/0284c7/ffffff?text=${initials}`;
                         }
                         document.getElementById('tg-badge').classList.remove('hidden');
-                        showToast(`Профиль Telegram (${state.user.name}) синхронизирован!`, 'success');
+                        saveState();
                     }
                 }
-            } catch (e) {
-                console.warn('Telegram WebApp SDK fallback mode');
-            }
+            } catch (e) {}
             updateUserUI();
         }
 
         function updateUserUI() {
             document.getElementById('user-name').textContent = state.user.name;
-            document.getElementById('user-id-display').textContent = 'ID: ' + state.user.id;
+            document.getElementById('user-id-display').textContent = state.user.id;
             document.getElementById('user-avatar').src = state.user.avatar;
-            document.getElementById('user-balance').textContent = state.user.balance.toLocaleString('ru-RU');
+            const formattedBal = state.user.balance.toLocaleString('ru-RU');
+            document.getElementById('user-balance').textContent = formattedBal;
+            const gameBalEl = document.getElementById('game-user-balance');
+            if (gameBalEl) gameBalEl.textContent = formattedBal + ' ₽';
         }
 
         /* ==================== ЗВУКОВЫЕ ЭФФЕКТЫ (TONE.JS) ==================== */
@@ -673,30 +726,29 @@
                 if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
                 if (Tone.context.state !== 'running') Tone.start();
 
-                if (type === 'card') {
-                    synth.triggerAttackRelease('C5', '32n');
-                } else if (type === 'bito') {
-                    synth.triggerAttackRelease(['E4', 'G4'], '16n');
-                } else if (type === 'win') {
-                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n');
-                } else if (type === 'lose') {
-                    synth.triggerAttackRelease(['A3', 'F3', 'D3'], '8n');
-                } else if (type === 'coin') {
-                    synth.triggerAttackRelease(['B5', 'E6'], '16n');
-                }
+                if (type === 'card') synth.triggerAttackRelease('C5', '32n');
+                else if (type === 'bito') synth.triggerAttackRelease(['E4', 'G4'], '16n');
+                else if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n');
+                else if (type === 'lose') synth.triggerAttackRelease(['A3', 'F3', 'D3'], '8n');
+                else if (type === 'coin') synth.triggerAttackRelease(['B5', 'E6'], '16n');
             } catch (e) {}
         }
 
         function toggleSound() {
             state.soundEnabled = !state.soundEnabled;
+            saveState();
             const btn = document.getElementById('sound-btn');
-            btn.innerHTML = state.soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark text-rose-400"></i>';
+            btn.innerHTML = state.soundEnabled
+                ? '<i class="fa-solid fa-volume-high"></i>'
+                : '<i class="fa-solid fa-volume-xmark text-rose-400"></i>';
         }
 
-        /* ==================== НАВИГАЦИЯ И МОДАЛЬНЫЕ ОКНА ==================== */
+        /* ==================== НАВИГАЦИЯ (SPA VIEW ROUTER) ==================== */
         function switchView(viewName) {
-            ['lobby', 'game', 'crm'].forEach(v => {
-                document.getElementById('view-' + v).classList.add('hidden');
+            const views = ['lobby', 'game', 'crm'];
+            views.forEach(v => {
+                const el = document.getElementById('view-' + v);
+                el.classList.remove('active');
                 const navBtn = document.getElementById('nav-' + v);
                 if (navBtn) {
                     navBtn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow');
@@ -704,7 +756,29 @@
                 }
             });
 
-            document.getElementById('view-' + viewName).classList.remove('hidden');
+            // Включаем выбранный экран с плавной анимацией
+            const targetEl = document.getElementById('view-' + viewName);
+            targetEl.style.display = viewName === 'game' ? 'flex' : 'block';
+            requestAnimationFrame(() => {
+                targetEl.classList.add('active');
+            });
+
+            // Скрываем остальное, чтобы не нагромождать страницу
+            views.filter(v => v !== viewName).forEach(v => {
+                document.getElementById('view-' + v).style.display = 'none';
+            });
+
+            // В окне игры скрываем верхнюю шапку и баннер для максимального фокуса
+            const header = document.getElementById('main-header');
+            const banner = document.getElementById('legal-banner');
+            if (viewName === 'game') {
+                header.classList.add('hidden');
+                banner.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                banner.classList.remove('hidden');
+            }
+
             const activeBtn = document.getElementById('nav-' + viewName);
             if (activeBtn) {
                 activeBtn.classList.remove('text-slate-400');
@@ -741,19 +815,27 @@
                 toast.style.opacity = '0';
                 toast.style.transition = 'opacity 0.3s';
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3000);
         }
 
         /* ==================== ЛОББИ, КОМНАТЫ И ДОНАТЫ ==================== */
-        function renderRooms(filter = 'all') {
+        let currentRoomFilter = 'all';
+
+        function renderRooms(filter = currentRoomFilter) {
+            currentRoomFilter = filter;
             const grid = document.getElementById('rooms-grid');
             grid.innerHTML = '';
 
             const filtered = state.rooms.filter(r => {
-                if (filter === 'low') return r.bet <= 250;
-                if (filter === 'high') return r.bet >= 500;
+                if (filter === 'free') return r.bet === 0;
+                if (filter === 'paid') return r.bet > 0;
                 return true;
             });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">Нет столов по выбранному фильтру. Создайте свой стол!</div>`;
+                return;
+            }
 
             filtered.forEach(room => {
                 const card = document.createElement('div');
@@ -768,16 +850,16 @@
                             </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/20">
-                            ${room.players}
+                            Свободен
                         </span>
                     </div>
                     <div class="flex items-center justify-between pt-3 border-t border-slate-800/80">
                         <div>
-                            <div class="text-[10px] text-slate-400 uppercase">Взнос стола</div>
+                            <div class="text-[10px] text-slate-400 uppercase">Взнос партии</div>
                             <div class="text-base font-extrabold text-amber-400">${room.bet} ₽</div>
                         </div>
-                        <button onclick="joinRoom('${room.id}', '${room.host}', ${room.bet}, '${room.avatar}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition transform active:scale-95">
-                            Войти в игру
+                        <button onclick="joinRoom('${room.id}', 'ИИ-Соперник', ${room.bet}, '${room.avatar}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition transform active:scale-95">
+                            Играть
                         </button>
                     </div>
                 `;
@@ -785,11 +867,13 @@
             });
         }
 
-        function filterRooms(type) {
+        function filterRooms(type, btnEl) {
             document.querySelectorAll('.filter-btn').forEach(b => {
                 b.className = 'filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-white';
             });
-            event.target.className = 'filter-btn active px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-medium';
+            if (btnEl) {
+                btnEl.className = 'filter-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-medium';
+            }
             renderRooms(type);
         }
 
@@ -798,48 +882,61 @@
         }
 
         function processDonation() {
-            const amount = parseInt(document.getElementById('donate-input').value);
+            const amount = parseInt(document.getElementById('donate-input').value, 10);
             if (isNaN(amount) || amount < 10) {
                 showToast('Минимальная сумма пожертвования — 10 ₽', 'error');
                 return;
             }
 
             state.user.balance += amount;
-            updateUserUI();
             playSound('coin');
 
-            // Запись в CRM
             const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU');
+
             state.crmStats.donations += amount;
             state.crmLogs.unshift({
                 id: txId,
-                time: new Date().toLocaleTimeString('ru-RU'),
+                time: timestamp,
                 user: `${state.user.name} (${state.user.id})`,
                 type: 'Пожертвование (Донат)',
                 amount: `+${amount.toLocaleString('ru-RU')} ₽`,
-                status: 'Подтверждено CRM',
+                status: 'Зачислено',
                 statusColor: 'emerald'
             });
 
+            saveState();
+            updateUserUI();
             closeModal('donate-modal');
-            showToast(`Баланс пополнен на +${amount} ₽! Операция ${txId} внесена в CRM.`, 'success');
+            showToast(`Баланс пополнен на +${amount} ₽! Сохранено в локальной истории.`, 'success');
         }
 
         function createCustomRoom() {
-            const bet = parseInt(document.getElementById('new-room-bet').value);
+            const bet = parseInt(document.getElementById('new-room-bet').value, 10);
             if (state.user.balance < bet) {
-                showToast('Недостаточно ₽ на балансе. Пополните баланс!', 'error');
+                showToast(`Недостаточно ₽ на балансе (нужно ${bet} ₽).`, 'error');
                 closeModal('create-room-modal');
                 openModal('donate-modal');
                 return;
             }
-            const newId = 'RM-' + Math.floor(200 + Math.random() * 799);
-            closeModal('create-room-modal');
-            joinRoom(newId, 'Бот_Мастер', bet, 'https://placehold.co/80x80/1e1b4b/f59e0b?text=AI');
-        }
 
-        function quickStartGame(bet) {
-            joinRoom('RM-FAST', 'Алексей_Pro', bet, 'https://placehold.co/80x80/064e3b/34d399?text=AP');
+            const newId = 'RM-' + Math.floor(200 + Math.random() * 799);
+            // Добавляем комнату в список, если такой ставки еще нет
+            if (!state.rooms.some(r => r.bet === bet)) {
+                state.rooms.push({
+                    id: newId,
+                    host: `Стол (${state.user.name})`,
+                    bet: bet,
+                    mode: 'Подкидной',
+                    avatar: state.user.avatar
+                });
+                saveState();
+                renderRooms();
+            }
+
+            closeModal('create-room-modal');
+            joinRoom(newId, 'ИИ-Соперник', bet, 'https://placehold.co/80x80/1e1b4b/f59e0b?text=AI');
         }
 
         /* ==================== ЛОГИКА ИГРЫ «ПОДКИДНОЙ ДУРАК» ==================== */
@@ -858,33 +955,36 @@
         let game = {
             active: false,
             roomId: '',
-            bet: 100,
+            bet: 0,
             botName: '',
             deck: [],
             trumpSuit: null,
             trumpCard: null,
             playerHand: [],
             botHand: [],
-            tablePairs: [], // [{ attack: card, defense: card | null }]
+            tablePairs: [],
             discardCount: 0,
-            turn: 'player', // 'player' (игрок атакует) или 'bot' (бот атакует)
-            isGameOver: false
+            turn: 'player',
+            isGameOver: false,
+            inputLocked: false
         };
 
         function joinRoom(roomId, botName, bet, botAvatar) {
             if (state.user.balance < bet) {
-                showToast(`Недостаточно средств для входа (${bet} ₽). Сделайте пожертвование.`, 'error');
+                showToast(`Недостаточно средств для входа (${bet} ₽). Пополните баланс.`, 'error');
                 openModal('donate-modal');
                 return;
             }
 
-            // Списание взноса
+            // Списание взноса и сохранение
             state.user.balance -= bet;
+            saveState();
             updateUserUI();
 
-            // Инициализация стола
+            // Сброс и инициализация стола
             game.active = true;
             game.isGameOver = false;
+            game.inputLocked = false;
             game.roomId = roomId;
             game.bet = bet;
             game.botName = botName;
@@ -895,7 +995,7 @@
             document.getElementById('game-pot').textContent = (bet * 2).toLocaleString('ru-RU');
             document.getElementById('bot-name').textContent = botName;
             document.getElementById('bot-avatar').src = botAvatar;
-            document.getElementById('nav-game').classList.remove('hidden');
+            document.getElementById('chat-messages').innerHTML = '';
 
             // Создание и тасовка колоды
             let deck = [];
@@ -909,22 +1009,22 @@
                 [deck[i], deck[j]] = [deck[j], deck[i]];
             }
 
+            // Козырь лежит в самом низу колоды (индекс 0, так как pop() берет с конца)
             game.trumpCard = deck[0];
             game.trumpSuit = game.trumpCard.suit;
             game.deck = deck;
 
             game.playerHand = [];
             game.botHand = [];
+            game.turn = 'player';
             drawCardsToFull();
 
-            game.turn = 'player';
             switchView('game');
-            addChatSystem(`Партия началась! Банк: ${bet * 2} ₽. Козырь: ${game.trumpSuit.symbol} ${game.trumpSuit.name}.`);
+            addChatSystem(`Партия #${roomId} началась. Козырь: ${game.trumpSuit.symbol} ${game.trumpSuit.name}.`);
             updateGameUI();
         }
 
         function drawCardsToFull() {
-            // Сначала добирает атакующий, затем защищающийся
             const order = game.turn === 'player' ? ['player', 'bot'] : ['bot', 'player'];
             order.forEach(who => {
                 const hand = who === 'player' ? game.playerHand : game.botHand;
@@ -964,13 +1064,12 @@
             return ranks;
         }
 
-        // Игрок кликает на карту в своей руке
         function onPlayerCardClick(index) {
-            if (game.isGameOver) return;
+            if (game.isGameOver || game.inputLocked) return;
             const card = game.playerHand[index];
+            if (!card) return;
 
             if (game.turn === 'player') {
-                // Игрок атакует или подкидывает
                 if (game.tablePairs.length >= 6 || game.botHand.length === 0) {
                     showToast('Больше подкидывать нельзя!', 'info');
                     return;
@@ -978,7 +1077,7 @@
                 if (game.tablePairs.length > 0) {
                     const allowedRanks = getTableRanks();
                     if (!allowedRanks.has(card.rank.val)) {
-                        showToast('Можно подкидывать только карты того же достоинства, что уже на столе!', 'error');
+                        showToast('Можно подкидывать только карты того же достоинства, что на столе!', 'error');
                         return;
                     }
                 }
@@ -986,40 +1085,39 @@
                 game.playerHand.splice(index, 1);
                 game.tablePairs.push({ attack: card, defense: null });
                 playSound('card');
+                game.inputLocked = true;
                 updateGameUI();
 
-                // Ход защиты бота
-                setTimeout(botDefendStep, 650);
-
+                setTimeout(botDefendStep, 550);
             } else {
-                // Игрок защищается от атаки бота
                 const undefended = game.tablePairs.find(p => !p.defense);
                 if (!undefended) return;
 
                 if (!canBeat(undefended.attack, card)) {
-                    showToast('Эта карта не может побить карту соперника!', 'error');
+                    showToast('Эта карта не бьет карту соперника!', 'error');
                     return;
                 }
 
                 game.playerHand.splice(index, 1);
                 undefended.defense = card;
                 playSound('card');
+                game.inputLocked = true;
                 updateGameUI();
 
                 if (checkWinCondition()) return;
 
-                // Бот проверяет, может ли подкинуть еще
-                setTimeout(botAttackStep, 700);
+                setTimeout(botAttackStep, 650);
             }
         }
 
-        // Логика защиты бота
         function botDefendStep() {
             if (game.isGameOver) return;
             const undefended = game.tablePairs.find(p => !p.defense);
-            if (!undefended) return;
+            if (!undefended) {
+                game.inputLocked = false;
+                return;
+            }
 
-            // Ищем минимальную подходящую карту для отбоя
             sortHand(game.botHand);
             const validIdx = game.botHand.findIndex(c => canBeat(undefended.attack, c));
 
@@ -1027,11 +1125,11 @@
                 const defCard = game.botHand.splice(validIdx, 1)[0];
                 undefended.defense = defCard;
                 playSound('card');
+                game.inputLocked = false;
                 updateGameUI();
                 checkWinCondition();
             } else {
-                // Бот не может отбиться -> забирает карты
-                showToast(`${game.botName} не может отбиться и забирает карты!`, 'info');
+                showToast(`${game.botName} забирает карты со стола!`, 'info');
                 setTimeout(() => {
                     game.tablePairs.forEach(p => {
                         game.botHand.push(p.attack);
@@ -1039,18 +1137,18 @@
                     });
                     game.tablePairs = [];
                     drawCardsToFull();
-                    game.turn = 'player'; // Игрок снова ходит
+                    game.turn = 'player';
+                    game.inputLocked = false;
                     updateGameUI();
                     checkWinCondition();
-                }, 800);
+                }, 750);
             }
         }
 
-        // Игрок нажимает «Бито»
         function playerBito() {
-            if (game.turn !== 'player' || game.tablePairs.length === 0) return;
+            if (game.turn !== 'player' || game.tablePairs.length === 0 || game.inputLocked) return;
             if (game.tablePairs.some(p => !p.defense)) {
-                showToast('Дождитесь, пока соперник отобьется или заберет карты!', 'error');
+                showToast('Дождитесь, пока соперник отобьется!', 'error');
                 return;
             }
 
@@ -1064,16 +1162,15 @@
             if (checkWinCondition()) return;
 
             game.turn = 'bot';
+            game.inputLocked = true;
             updateGameUI();
-            setTimeout(botAttackStep, 750);
+            setTimeout(botAttackStep, 700);
         }
 
-        // Логика атаки / подкидывания бота
         function botAttackStep() {
             if (game.isGameOver || game.turn !== 'bot') return;
 
             if (game.tablePairs.length === 0) {
-                // Первый заход бота (минимальной некозырной картой)
                 sortHand(game.botHand);
                 if (game.botHand.length === 0) {
                     checkWinCondition();
@@ -1082,9 +1179,9 @@
                 const atkCard = game.botHand.splice(0, 1)[0];
                 game.tablePairs.push({ attack: atkCard, defense: null });
                 playSound('card');
+                game.inputLocked = false;
                 updateGameUI();
             } else {
-                // Попытка подкинуть
                 if (game.tablePairs.length < 6 && game.playerHand.length > 0) {
                     const allowedRanks = getTableRanks();
                     const throwIdx = game.botHand.findIndex(c => allowedRanks.has(c.rank.val) && c.suit.id !== game.trumpSuit.id);
@@ -1092,11 +1189,11 @@
                         const atkCard = game.botHand.splice(throwIdx, 1)[0];
                         game.tablePairs.push({ attack: atkCard, defense: null });
                         playSound('card');
+                        game.inputLocked = false;
                         updateGameUI();
                         return;
                     }
                 }
-                // Бот говорит «Бито»
                 playSound('bito');
                 showToast(`${game.botName} сказал «Бито»!`, 'info');
                 game.tablePairs.forEach(p => {
@@ -1108,13 +1205,13 @@
                 if (checkWinCondition()) return;
 
                 game.turn = 'player';
+                game.inputLocked = false;
                 updateGameUI();
             }
         }
 
-        // Игрок нажимает «Беру карты»
         function playerTakeCards() {
-            if (game.turn !== 'bot') return;
+            if (game.turn !== 'bot' || game.inputLocked) return;
             game.tablePairs.forEach(p => {
                 game.playerHand.push(p.attack);
                 if (p.defense) game.playerHand.push(p.defense);
@@ -1123,12 +1220,12 @@
             drawCardsToFull();
             sortHand(game.playerHand);
             playSound('card');
-            showToast('Вы забрали карты со стола. Ход остается у соперника.', 'info');
+            showToast('Вы забрали карты. Ход остается у соперника.', 'info');
+            game.inputLocked = true;
             updateGameUI();
-            setTimeout(botAttackStep, 800);
+            setTimeout(botAttackStep, 750);
         }
 
-        // Проверка окончания партии и запись результата в CRM
         function checkWinCondition() {
             if (game.deck.length > 0) return false;
 
@@ -1149,35 +1246,43 @@
 
         function finishGame(outcome) {
             game.isGameOver = true;
+            game.active = false;
             const totalPot = game.bet * 2;
-            const fee = Math.round(totalPot * 0.05);
+            const fee = game.bet > 0 ? Math.round(totalPot * 0.05) : 0;
             const prize = totalPot - fee;
 
             state.crmStats.games += 1;
             state.crmStats.fee += fee;
 
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU');
+
             const iconEl = document.getElementById('result-icon');
             const titleEl = document.getElementById('result-title');
             const descEl = document.getElementById('result-desc');
             const amountEl = document.getElementById('result-amount');
+            const subEl = document.getElementById('result-sub');
 
             if (outcome === 'win') {
                 playSound('win');
                 state.user.balance += prize;
+                state.crmStats.wins += 1;
+
                 iconEl.className = 'w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mb-4';
                 iconEl.innerHTML = '<i class="fa-solid fa-trophy"></i>';
-                titleEl.textContent = 'Блестящая победа!';
+                titleEl.textContent = 'Победа!';
                 descEl.textContent = `${game.botName} остался в дураках!`;
                 amountEl.className = 'text-2xl font-black text-emerald-400 mt-1';
-                amountEl.textContent = `+${prize} ₽`;
+                amountEl.textContent = game.bet > 0 ? `+${prize} ₽` : '0 ₽ (Тренировка)';
+                subEl.textContent = game.bet > 0 ? `Зафиксировано в CRM • Комиссия ${fee} ₽` : 'Тренировочная партия записана в CRM';
 
                 state.crmLogs.unshift({
                     id: 'GM-' + Math.floor(1000 + Math.random() * 9000),
-                    time: new Date().toLocaleTimeString('ru-RU'),
+                    time: timestamp,
                     user: `${state.user.name} (${state.user.id})`,
-                    type: `Исход партии #${game.roomId}`,
-                    amount: `+${prize} ₽`,
-                    status: 'Победа (Верифицировано)',
+                    type: `Партия #${game.roomId}`,
+                    amount: game.bet > 0 ? `+${prize} ₽` : '0 ₽',
+                    status: 'Победа',
                     statusColor: 'amber'
                 });
             } else if (outcome === 'lose') {
@@ -1187,14 +1292,15 @@
                 titleEl.textContent = 'Вы остались в дураках';
                 descEl.textContent = 'Попробуйте реванш в следующей партии!';
                 amountEl.className = 'text-2xl font-black text-rose-400 mt-1';
-                amountEl.textContent = `-${game.bet} ₽`;
+                amountEl.textContent = game.bet > 0 ? `-${game.bet} ₽` : '0 ₽';
+                subEl.textContent = 'Исход зафиксирован в CRM';
 
                 state.crmLogs.unshift({
                     id: 'GM-' + Math.floor(1000 + Math.random() * 9000),
-                    time: new Date().toLocaleTimeString('ru-RU'),
+                    time: timestamp,
                     user: `${state.user.name} (${state.user.id})`,
-                    type: `Исход партии #${game.roomId}`,
-                    amount: `-${game.bet} ₽`,
+                    type: `Партия #${game.roomId}`,
+                    amount: game.bet > 0 ? `-${game.bet} ₽` : '0 ₽',
                     status: 'Поражение',
                     statusColor: 'rose'
                 });
@@ -1204,20 +1310,44 @@
                 descEl.textContent = 'Взнос возвращен на баланс';
                 amountEl.className = 'text-2xl font-black text-slate-300 mt-1';
                 amountEl.textContent = `0 ₽`;
+                subEl.textContent = 'Возврат взноса в CRM';
             }
 
+            saveState();
             updateUserUI();
             openModal('result-modal');
         }
 
         function closeResultAndReturn() {
             closeModal('result-modal');
-            leaveGame();
+            switchView('lobby');
         }
 
-        function leaveGame() {
+        function confirmLeaveGame() {
+            if (game.active && !game.isGameOver) {
+                openModal('leave-confirm-modal');
+            } else {
+                switchView('lobby');
+            }
+        }
+
+        function forceLeaveGame() {
+            if (game.active && !game.isGameOver && game.bet > 0) {
+                const now = new Date();
+                state.crmLogs.unshift({
+                    id: 'GM-' + Math.floor(1000 + Math.random() * 9000),
+                    time: now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU'),
+                    user: `${state.user.name} (${state.user.id})`,
+                    type: `Выход из #${game.roomId}`,
+                    amount: `-${game.bet} ₽`,
+                    status: 'Тех. поражение',
+                    statusColor: 'rose'
+                });
+                state.crmStats.games += 1;
+                saveState();
+            }
             game.active = false;
-            document.getElementById('nav-game').classList.add('hidden');
+            closeModal('leave-confirm-modal');
             switchView('lobby');
         }
 
@@ -1242,12 +1372,13 @@
         }
 
         function updateGameUI() {
-            // Колода и козырь
             document.getElementById('deck-count').textContent = game.deck.length;
             document.getElementById('discard-count').textContent = game.discardCount;
             document.getElementById('trump-suit-name').innerHTML = `<span class="${game.trumpSuit.color === 'text-rose-600' ? 'text-rose-400' : 'text-slate-200'}">${game.trumpSuit.symbol} ${game.trumpSuit.name}</span>`;
 
             const trumpVisual = document.getElementById('trump-card-visual');
+            const deckPile = document.getElementById('deck-pile');
+
             if (game.deck.length > 0) {
                 trumpVisual.style.display = 'flex';
                 trumpVisual.innerHTML = `
@@ -1256,21 +1387,22 @@
                         <span class="text-xs">${game.trumpSuit.symbol}</span>
                     </div>
                 `;
-                document.getElementById('deck-pile').style.opacity = game.deck.length > 1 ? '1' : '0';
+                deckPile.style.opacity = game.deck.length > 1 ? '1' : '0';
             } else {
                 trumpVisual.style.display = 'none';
-                document.getElementById('deck-pile').style.opacity = '0.15';
+                deckPile.style.opacity = '0.12';
             }
 
-            // Карты соперника (рубашки)
+            // Карты соперника
             document.getElementById('bot-card-count').textContent = game.botHand.length;
-            const botHandEl = document.getElementById('bot-hand');
-            botHandEl.innerHTML = game.botHand.map(() => `<div class="w-11 h-16 sm:w-14 sm:h-20 rounded-lg card-back shadow-md"></div>`).join('');
+            document.getElementById('bot-hand').innerHTML = game.botHand
+                .map(() => `<div class="w-11 h-16 sm:w-14 sm:h-20 rounded-lg card-back shadow-md"></div>`)
+                .join('');
 
             // Поле боя
             const bf = document.getElementById('battlefield');
             if (game.tablePairs.length === 0) {
-                bf.innerHTML = `<div class="text-white/40 text-xs sm:text-sm font-medium">${game.turn === 'player' ? 'Ваш ход! Выберите карту в руке для атаки' : 'Соперник выбирает карту для хода...'}</div>`;
+                bf.innerHTML = `<div class="text-white/40 text-xs sm:text-sm font-medium">${game.turn === 'player' ? 'Ваш ход! Выберите карту в руке' : 'Соперник делает ход...'}</div>`;
             } else {
                 bf.innerHTML = game.tablePairs.map(pair => `
                     <div class="relative w-20 h-28 sm:w-24 sm:h-32 flex items-center justify-center">
@@ -1281,8 +1413,9 @@
             }
 
             // Рука игрока
-            const playerHandEl = document.getElementById('player-hand');
-            playerHandEl.innerHTML = game.playerHand.map((c, idx) => createCardHTML(c, `onclick="onPlayerCardClick(${idx})"`)).join('');
+            document.getElementById('player-hand').innerHTML = game.playerHand
+                .map((c, idx) => createCardHTML(c, `onclick="onPlayerCardClick(${idx})"`))
+                .join('');
 
             // Статус и кнопки действий
             const banner = document.getElementById('game-status-banner');
@@ -1293,15 +1426,15 @@
             btnTake.classList.add('hidden');
 
             if (game.turn === 'player') {
-                banner.textContent = game.tablePairs.length === 0 ? 'Ваш ход! Атакуйте соперника' : 'Вы можете подкинуть или нажать «Бито»';
+                banner.textContent = game.tablePairs.length === 0 ? 'Ваш ход! Атакуйте соперника' : 'Подкиньте карту или нажмите «Бито»';
                 banner.className = 'px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-xs sm:text-sm font-bold text-emerald-300';
-                if (game.tablePairs.length > 0 && game.tablePairs.every(p => p.defense)) {
+                if (game.tablePairs.length > 0 && game.tablePairs.every(p => p.defense) && !game.inputLocked) {
                     btnBito.classList.remove('hidden');
                 }
             } else {
-                banner.textContent = 'Защищайтесь! Покройте карты соперника или заберите';
+                banner.textContent = 'Защищайтесь! Покройте карты или заберите';
                 banner.className = 'px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs sm:text-sm font-bold text-amber-300';
-                if (game.tablePairs.some(p => !p.defense)) {
+                if (game.tablePairs.some(p => !p.defense) && !game.inputLocked) {
                     btnTake.classList.remove('hidden');
                 }
             }
@@ -1316,8 +1449,7 @@
             anchor.appendChild(el);
             setTimeout(() => el.remove(), 2200);
 
-            // Ответная эмоция соперника с вероятностью 65%
-            if (Math.random() > 0.35) {
+            if (Math.random() > 0.4) {
                 const replies = ['😎', '🔥', '😂', '👏', '🤔', '👑'];
                 const reply = replies[Math.floor(Math.random() * replies.length)];
                 setTimeout(() => {
@@ -1327,7 +1459,7 @@
                     bEl.textContent = reply;
                     botAnchor.appendChild(bEl);
                     setTimeout(() => bEl.remove(), 2200);
-                }, 900);
+                }, 850);
             }
         }
 
@@ -1339,22 +1471,15 @@
 
             appendChatMsg(state.user.name, text, true);
             input.value = '';
-
-            // Быстрый ответ бота в чат
-            setTimeout(() => {
-                const botPhrases = ['Хороший ход!', 'Удачи в раздаче!', 'Хм, интересный расклад...', 'Играем красиво!'];
-                const phrase = botPhrases[Math.floor(Math.random() * botPhrases.length)];
-                appendChatMsg(game.botName || 'Соперник', phrase, false);
-            }, 1400);
         }
 
         function appendChatMsg(author, text, isSelf) {
             const box = document.getElementById('chat-messages');
             const div = document.createElement('div');
             div.className = isSelf
-                ? 'bg-amber-500/15 border border-amber-500/30 p-2 rounded-xl text-slate-200'
-                : 'bg-slate-800/90 border border-slate-700 p-2 rounded-xl text-slate-300';
-            div.innerHTML = `<span class="font-bold ${isSelf ? 'text-amber-400' : 'text-sky-400'}">${author}:</span> ${text}`;
+                ? 'bg-amber-500/15 border border-amber-500/30 p-2 rounded-xl text-slate-200 break-words'
+                : 'bg-slate-800/90 border border-slate-700 p-2 rounded-xl text-slate-300 break-words';
+            div.innerHTML = `<span class="font-bold ${isSelf ? 'text-amber-400' : 'text-sky-400'}">${author}:</span> ${text.replace(/</g, '&lt;')}`;
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
         }
@@ -1372,7 +1497,9 @@
         function renderCRMTable() {
             document.getElementById('crm-total-donations').textContent = state.crmStats.donations.toLocaleString('ru-RU');
             document.getElementById('crm-total-games').textContent = state.crmStats.games;
+            document.getElementById('crm-total-wins').textContent = state.crmStats.wins;
             document.getElementById('crm-platform-fee').textContent = state.crmStats.fee.toLocaleString('ru-RU');
+            document.getElementById('crm-current-balance').textContent = state.user.balance.toLocaleString('ru-RU');
 
             const query = (document.getElementById('crm-search')?.value || '').toLowerCase();
             const tbody = document.getElementById('crm-table-body');
@@ -1382,6 +1509,17 @@
                 log.user.toLowerCase().includes(query) ||
                 log.type.toLowerCase().includes(query)
             );
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+                            История операций пуста. Пополните баланс или сыграйте партию, чтобы увидеть записи в CRM.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
 
             tbody.innerHTML = rows.map(log => {
                 const badgeColors = {
@@ -1395,7 +1533,7 @@
                         <td class="py-3 px-4 text-slate-400">${log.time}</td>
                         <td class="py-3 px-4 font-medium text-white">${log.user}</td>
                         <td class="py-3 px-4 text-slate-300">${log.type}</td>
-                        <td class="py-3 px-4 font-bold ${log.amount.startsWith('+') ? 'text-emerald-400' : 'text-rose-400'}">${log.amount}</td>
+                        <td class="py-3 px-4 font-bold ${log.amount.startsWith('+') ? 'text-emerald-400' : (log.amount.startsWith('-') ? 'text-rose-400' : 'text-slate-300')}">${log.amount}</td>
                         <td class="py-3 px-4">
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${badgeColors[log.statusColor]}">
                                 ${log.status}
@@ -1407,7 +1545,11 @@
         }
 
         function exportCRMReport() {
-            let csv = 'ID;Время;Пользователь;Событие;Сумма;Статус\n';
+            if (state.crmLogs.length === 0) {
+                showToast('Реестр пуст — нечего выгружать.', 'info');
+                return;
+            }
+            let csv = 'ID;Дата и время;Пользователь;Событие;Сумма;Статус\n';
             state.crmLogs.forEach(l => {
                 csv += `${l.id};${l.time};${l.user};${l.type};${l.amount};${l.status}\n`;
             });
@@ -1415,16 +1557,18 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `CRM_Durak_Report_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `CRM_Durak_History_${new Date().toISOString().slice(0,10)}.csv`;
             a.click();
-            showToast('Реестр транзакций и партий выгружен в CSV!', 'success');
+            showToast('Реестр операций выгружен в CSV!', 'success');
         }
 
         // Запуск при загрузке
         window.onload = function() {
+            loadState();
             initTelegramIntegration();
-            renderRooms();
+            renderRooms('all');
             renderCRMTable();
+            switchView('lobby');
         };
     </script>
 </body>
