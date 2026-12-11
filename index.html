@@ -136,15 +136,15 @@
                     </div>
                     <div class="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3">
                         <div class="text-xs text-zinc-500">Товар</div>
-                        <div class="text-sm font-medium text-zinc-200 mt-0.5">ШОКОЛАД</div>
+                        <div class="text-sm font-medium text-zinc-200 mt-0.5">АККАУНТ БРАВЛ</div>
                     </div>
                 </div>
 
                 <div class="space-y-2">
                     <div class="text-xs font-medium text-zinc-400">Активные позиции и районы:</div>
                     <div class="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3 text-xs space-y-1.5 text-zinc-300">
-                        <div class="flex justify-between"><span>• 1 Г:</span> <span class="mono text-zinc-400">4000₽ (с комиссией 4430₽)</span></div>
-                        <div class="flex justify-between"><span>• 3 Г:</span> <span class="mono text-zinc-400">9000₽ (с комиссией 10227₽)</span></div>
+                        <div class="flex justify-between"><span>• 1 ШТ:</span> <span class="mono text-zinc-400">4000₽ (с комиссией 4430₽)</span></div>
+                        <div class="flex justify-between"><span>• 3 ШТ:</span> <span class="mono text-zinc-400">9000₽ (с комиссией 10227₽)</span></div>
                         <div class="border-t border-zinc-800/80 my-1.5 pt-1.5 flex justify-between">
                             <span>Районы:</span> <span class="text-indigo-400">Южный, Центр</span>
                         </div>
@@ -262,6 +262,7 @@
         // Состояние сервера
         let isRunning = false;
         let botToken = '';
+        let apiBaseUrl = 'https://api.telegram.org';
         let lastUpdateId = 0;
         let pollController = null;
         let currentFulfillOrderId = null;
@@ -319,28 +320,69 @@
             lucide.createIcons();
         }
 
+        // Универсальный запрос к Telegram API (с автоматическим обходом CORS/прокси при необходимости)
+        async function tgRequest(method, body = null, signal = null) {
+            const url = `${apiBaseUrl}/bot${botToken}/${method}`;
+            const options = {
+                method: body ? 'POST' : 'GET',
+                signal: signal
+            };
+            if (body) {
+                options.headers = { 'Content-Type': 'application/json' };
+                options.body = JSON.stringify(body);
+            }
+            const res = await fetch(url, options);
+            if (!res.ok) {
+                const errText = await res.text().catch(() => '');
+                throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
+            }
+            return await res.json();
+        }
+
         // Запуск бота
         async function startBot() {
-            const tokenInput = document.getElementById('botToken').value.trim();
+            // Очищаем токен от случайных пробелов, кавычек и невидимых символов
+            const rawToken = document.getElementById('botToken').value;
+            const tokenInput = rawToken.replace(/[\s"'`]/g, '');
+            document.getElementById('botToken').value = tokenInput;
+
             if (!tokenInput) {
                 log('Ошибка: Введите токен Telegram бота!', 'error');
                 return;
             }
 
+            if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(tokenInput)) {
+                log('Предупреждение: Формат токена выглядит нестандартно (ожидается 123456:ABC...). Пробуем подключиться...', 'warn');
+            }
+
             botToken = tokenInput;
+            apiBaseUrl = 'https://api.telegram.org';
             localStorage.setItem('tg_shop_token', botToken);
+            
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Подключение...`;
+            lucide.createIcons();
+
             log('Проверка токена и подключение к Telegram API...', 'info');
 
             try {
-                const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
-                const data = await res.json();
+                let data;
+                try {
+                    data = await tgRequest('getMe');
+                } catch (directErr) {
+                    // Если браузер или песочница блокирует прямой запрос (Failed to fetch / CORS), пробуем через CORS-прокси
+                    log(`Прямое соединение недоступно (${directErr.message}). Пробуем резервный шлюз...`, 'warn');
+                    apiBaseUrl = 'https://corsproxy.io/?https://api.telegram.org';
+                    data = await tgRequest('getMe');
+                }
 
                 if (!data.ok) {
-                    throw new Error(data.description || 'Неверный токен');
+                    throw new Error(data.description || 'Неверный токен бота');
                 }
 
                 // Удаляем вебхук на случай если он был установлен ранее
-                await fetch(`https://api.telegram.org/bot${botToken}/deleteWebhook`);
+                await tgRequest('deleteWebhook', { drop_pending_updates: false });
 
                 isRunning = true;
                 updateUIStatus(true, data.result.username);
@@ -348,18 +390,29 @@
                 
                 pollUpdates();
             } catch (err) {
-                log(`Ошибка подключения: ${err.message}`, 'error');
+                log(`Ошибка подключения: ${err.message}. Проверьте токен, интернет или отключите VPN/AdBlock.`, 'error');
                 updateUIStatus(false);
+            } finally {
+                if (!isRunning) {
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Запустить сервер`;
+                    lucide.createIcons();
+                }
             }
         }
 
+        // Остановка бота
         function stopBot() {
             isRunning = false;
-            if (pollController) pollController.abort();
+            if (pollController) {
+                pollController.abort();
+                pollController = null;
+            }
             updateUIStatus(false);
             log('Сервер бота остановлен пользователем.', 'warn');
         }
 
+        // Обновление статуса в интерфейсе
         function updateUIStatus(active, username = '') {
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
@@ -373,6 +426,7 @@
                 text.textContent = 'Сервер активен (Online)';
                 badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-medium text-emerald-400';
                 startBtn.disabled = true;
+                startBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Запущен`;
                 startBtn.classList.add('opacity-50', 'pointer-events-none');
                 stopBtn.disabled = false;
                 if (username) {
@@ -384,10 +438,12 @@
                 text.textContent = 'Сервер остановлен';
                 badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400';
                 startBtn.disabled = false;
+                startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Запустить сервер`;
                 startBtn.classList.remove('opacity-50', 'pointer-events-none');
                 stopBtn.disabled = true;
                 userTag.classList.add('hidden');
             }
+            lucide.createIcons();
         }
 
         // Цикл получения обновлений (Long Polling)
@@ -395,10 +451,7 @@
             while (isRunning) {
                 try {
                     pollController = new AbortController();
-                    const res = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25`, {
-                        signal: pollController.signal
-                    });
-                    const data = await res.json();
+                    const data = await tgRequest(`getUpdates?offset=${lastUpdateId + 1}&timeout=20`, null, pollController.signal);
 
                     if (data.ok && data.result.length > 0) {
                         for (const update of data.result) {
@@ -427,11 +480,7 @@
             }
 
             try {
-                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                await tgRequest('sendMessage', payload);
             } catch (e) {
                 log(`Ошибка отправки сообщения пользователю ${chatId}: ${e.message}`, 'error');
             }
@@ -440,19 +489,14 @@
         // Ответ на нажатие inline-кнопки (убирает часики загрузки в TG)
         async function answerCallback(callbackQueryId, text = '') {
             try {
-                await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ callback_query_id: callbackQueryId, text })
-                });
+                await tgRequest('answerCallbackQuery', { callback_query_id: callbackQueryId, text });
             } catch (e) {}
         }
 
         // Получение прямой ссылки на файл (PDF чек)
         async function getFileLink(fileId) {
             try {
-                const res = await fetch(`https://api.telegram.org/bot${botToken}/getFile?file_id=${fileId}`);
-                const data = await res.json();
+                const data = await tgRequest(`getFile?file_id=${fileId}`);
                 if (data.ok) {
                     return `https://api.telegram.org/file/bot${botToken}/${data.result.file_path}`;
                 }
@@ -486,7 +530,7 @@
                         `📍 Выбран город: <b>ХАБАРОВСК</b>\n\n👇 Выберите категорию товара:`,
                         {
                             inline_keyboard: [
-                                [{ text: '🍫 ШОКОЛАД', callback_data: 'prod_brawl' }],
+                                [{ text: '🎮 АККАУНТ БРАВЛ', callback_data: 'prod_brawl' }],
                                 [{ text: '🔙 Изменить город', callback_data: 'restart' }]
                             ]
                         }
@@ -500,11 +544,11 @@
                     saveState(); renderUsers();
 
                     await sendMessage(chatId, 
-                        `🎮 Товар: <b>АККАУНТ БРАВЛ</b>\n\nВыберите нужное количество (указана итоговая сумма с учетом комиссии платежного шлюза):`,
+                        `🎮 Товар: <b>АККАУНТ БРАВЛ</b>\n\nВыберите нужное количество (указана итоговая сумма с учетом комиссии):`,
                         {
                             inline_keyboard: [
-                                [{ text: '1 Г — 4000₽ ', callback_data: 'qty_1' }],
-                                [{ text: '3 Г — 9000₽ ', callback_data: 'qty_3' }],
+                                [{ text: '1 ШТ — 4000₽ (с комиссией 4430₽)', callback_data: 'qty_1' }],
+                                [{ text: '3 ШТ — 9000₽ (с комиссией 10227₽)', callback_data: 'qty_3' }],
                                 [{ text: '🔙 Назад', callback_data: 'city_khabarovsk' }]
                             ]
                         }
@@ -549,7 +593,7 @@
                     const summary = `📋 <b>ПРОВЕРКА ДАННЫХ ЗАКАЗА</b>\n\n` +
                         `🏙 Город: <b>${s.city}</b>\n` +
                         `🗺 Район: <b>${s.district}</b>\n` +
-                        `🍫 Товар: <b>${s.product}</b>\n` +
+                        `🎮 Товар: <b>${s.product}</b>\n` +
                         `📦 Количество: <b>${s.qty}</b>\n` +
                         `💰 Сумма к оплате: <b>${s.totalPrice} ₽</b> (вкл. комиссию)\n\n` +
                         `Вы подтверждаете заказ и готовы перейти к оплате?`;
