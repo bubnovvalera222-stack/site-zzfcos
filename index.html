@@ -262,17 +262,17 @@
         // Состояние сервера
         let isRunning = false;
         let botToken = '';
-        let apiBaseUrl = 'https://api.telegram.org';
+        let activeGateway = null;
         let lastUpdateId = 0;
         let pollController = null;
         let currentFulfillOrderId = null;
 
-        // Хранилище данных (загружаем из localStorage для сохранности при перезагрузке)
-        let userSessions = JSON.parse(localStorage.getItem('tg_shop_sessions') || '{}');
-        let orders = JSON.parse(localStorage.getItem('tg_shop_orders') || '[]');
-
-        // Восстановление токена при загрузке
-        window.addEventListener('DOMContentLoaded', () => {
+        // Список шлюзов: сначала прямой запрос, затем резервные бесплатные прокси
+        const GATEWAYS = [
+            { name: 'Прямое соединение (Telegram API)', buildUrl: (target) => target },
+            { name: 'Шлюз #1 (CodeTabs)', buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}` },
+            { name: 'Шлюз #2 (AllOrigins)', buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}` }
+        ];
             const savedToken = localStorage.getItem('tg_shop_token');
             if (savedToken) document.getElementById('botToken').value = savedToken;
             renderOrders();
@@ -306,23 +306,11 @@
         function clearLogs() {
             document.getElementById('serverLogs').innerHTML = '';
         }
-
-        function toggleTokenVisibility() {
-            const input = document.getElementById('botToken');
-            const icon = document.getElementById('eyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.setAttribute('data-lucide', 'eye-off');
-            } else {
-                input.type = 'password';
-                icon.setAttribute('data-lucide', 'eye');
-            }
-            lucide.createIcons();
-        }
-
-        // Универсальный запрос к Telegram API (с автоматическим обходом CORS/прокси при необходимости)
-        async function tgRequest(method, body = null, signal = null) {
-            const url = `${apiBaseUrl}/bot${botToken}/${method}`;
+        // Универсальный запрос к Telegram API
+        async function tgRequest(method, body = null, signal = null, gateway = activeGateway) {
+            const targetUrl = `https://api.telegram.org/bot${botToken}/${method}`;
+            const url = gateway ? gateway.buildUrl(targetUrl) : targetUrl;
+            
             const options = {
                 method: body ? 'POST' : 'GET',
                 signal: signal
@@ -356,7 +344,6 @@
             }
 
             botToken = tokenInput;
-            apiBaseUrl = 'https://api.telegram.org';
             localStorage.setItem('tg_shop_token', botToken);
             
             const startBtn = document.getElementById('startBtn');
@@ -364,17 +351,30 @@
             startBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Подключение...`;
             lucide.createIcons();
 
-            log('Проверка токена и подключение к Telegram API...', 'info');
+            log('Проверка токена и поиск доступного канала связи с Telegram API...', 'info');
 
             try {
-                let data;
-                try {
-                    data = await tgRequest('getMe');
-                } catch (directErr) {
-                    // Если браузер или песочница блокирует прямой запрос (Failed to fetch / CORS), пробуем через CORS-прокси
-                    log(`Прямое соединение недоступно (${directErr.message}). Пробуем резервный шлюз...`, 'warn');
-                    apiBaseUrl = 'https://corsproxy.io/?https://api.telegram.org';
-                    data = await tgRequest('getMe');
+                let data = null;
+                let lastError = null;
+
+                // Перебираем доступные способы подключения (прямой + резервные шлюзы)
+                for (const gw of GATEWAYS) {
+                    try {
+                        log(`Попытка подключения: ${gw.name}...`, 'info');
+                        const res = await tgRequest('getMe', null, null, gw);
+                        if (res && typeof res.ok !== 'undefined') {
+                            data = res;
+                            activeGateway = gw;
+                            break;
+                        }
+                    } catch (e) {
+                        lastError = e;
+                        log(`${gw.name} недоступен (${e.message})`, 'warn');
+                    }
+                }
+
+                if (!data) {
+                    throw new Error(lastError ? lastError.message : 'Все шлюзы недоступны');
                 }
 
                 if (!data.ok) {
@@ -386,11 +386,11 @@
 
                 isRunning = true;
                 updateUIStatus(true, data.result.username);
-                log(`Успешное подключение! Бот @${data.result.username} запущен и слушает сообщения.`, 'success');
+                log(`Успешно через [${activeGateway.name}]! Бот @${data.result.username} запущен.`, 'success');
                 
                 pollUpdates();
             } catch (err) {
-                log(`Ошибка подключения: ${err.message}. Проверьте токен, интернет или отключите VPN/AdBlock.`, 'error');
+                log(`Ошибка подключения: ${err.message}. Проверьте правильность токена или интернет.`, 'error');
                 updateUIStatus(false);
             } finally {
                 if (!isRunning) {
